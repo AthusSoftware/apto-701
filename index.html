@@ -1,0 +1,1257 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Apto 701 em 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: full-bleed 3D canvas with a drafting-table side panel (bottom sheet on phones) */
+:root{
+  --bg:#eef0ec; --panel:#fbfbf8; --ink:#1d2320; --muted:#5f6862; --line:#d5dad3;
+  --accent:#2f5d50; --accent-ink:#ffffff; --chip:#e7ebe5;
+  --ok:#2e7d4f; --ok-bg:#e1f1e6; --warn:#9a5b00; --warn-bg:#fbecd2; --crit:#a3352b; --crit-bg:#f8e1dd;
+  --scene-top:#dfe6e4; --scene-bottom:#f3f1ea;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Figtree", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141917; --panel:#1b211e; --ink:#e7ece8; --muted:#9aa59e; --line:#2f3833;
+  --accent:#7cc0a8; --accent-ink:#0f1513; --chip:#252d29;
+  --ok:#7fd3a0; --ok-bg:#1d3326; --warn:#f0bb68; --warn-bg:#3a2c14; --crit:#f29b90; --crit-bg:#3d1f1b;
+  --scene-top:#2a3330; --scene-bottom:#171c1a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141917; --panel:#1b211e; --ink:#e7ece8; --muted:#9aa59e; --line:#2f3833;
+  --accent:#7cc0a8; --accent-ink:#0f1513; --chip:#252d29;
+  --ok:#7fd3a0; --ok-bg:#1d3326; --warn:#f0bb68; --warn-bg:#3a2c14; --crit:#f29b90; --crit-bg:#3d1f1b;
+  --scene-top:#2a3330; --scene-bottom:#171c1a; color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;overflow:hidden}
+#app{position:relative;height:100%;display:flex}
+#stage{position:relative;flex:1;min-width:0;background:linear-gradient(var(--scene-top),var(--scene-bottom))}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.rl{position:absolute;transform:translate(-50%,-50%);font:600 11px/1 var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:#26302b;background:rgba(255,255,255,.82);padding:4px 7px;border-radius:3px;white-space:nowrap;pointer-events:auto;cursor:pointer;border:1px solid rgba(0,0,0,.08)}
+.rl:hover{background:#fff}
+aside{width:360px;flex:none;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.head{padding-block:16px 12px;padding-left:18px;padding-right:max(18px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--line)}
+.head h1{font:700 22px/1.1 var(--f-display);margin:0;text-wrap:balance}
+.head p{margin:4px 0 0;color:var(--muted);font-size:12.5px}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--ink);font:500 12.5px var(--f-body);padding:7px 10px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+button:focus-visible,.rl:focus-visible,.item:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tabs{display:flex;gap:2px;padding:8px 12px 0;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;border:0;background:transparent;color:var(--muted);font:600 12.5px var(--f-body);padding:9px 4px;border-bottom:2px solid transparent;cursor:pointer}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tabs .n{font:500 10.5px var(--f-mono);background:var(--chip);border-radius:9px;padding:1px 5px;margin-left:3px}
+.body{flex:1;overflow:auto;padding-block:12px 20px;padding-left:16px;padding-right:max(16px,env(safe-area-inset-right,0px))}
+.grp{font:600 10.5px var(--f-body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+.grp:first-child{margin-top:2px}
+.list{display:grid;gap:6px}
+.item{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;text-align:left;width:100%;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:9px 10px;cursor:pointer;font:inherit}
+.item:hover{border-color:var(--accent)}
+.item.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.item .t{font-weight:600;font-size:13.5px}
+.item .s{color:var(--muted);font-size:12px;margin-top:2px}
+.item>div{min-width:0}
+.sw{width:34px;height:34px;border-radius:5px;border:1px solid rgba(0,0,0,.15);background-size:cover}
+.ico{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--chip);font:500 11px var(--f-mono);color:var(--muted)}
+.pill{font:600 10.5px var(--f-body);letter-spacing:.04em;text-transform:uppercase;padding:3px 7px;border-radius:10px;white-space:nowrap}
+.pill.ok{color:var(--ok);background:var(--ok-bg)} .pill.warn{color:var(--warn);background:var(--warn-bg)} .pill.crit{color:var(--crit);background:var(--crit-bg)}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.sum div{border:1px solid var(--line);border-radius:8px;padding:9px 10px}
+.sum b{display:block;font:600 18px var(--f-display);font-variant-numeric:tabular-nums}
+.sum span{color:var(--muted);font-size:11.5px}
+.note{border-left:3px solid var(--warn);background:var(--warn-bg);border-radius:0 7px 7px 0;padding:9px 11px;font-size:12.5px;line-height:1.45}
+.note.crit{border-color:var(--crit);background:var(--crit-bg)}
+.note b{display:block;margin-bottom:2px}
+.note+.note{margin-top:8px}
+.mono{font-family:var(--f-mono);font-size:11.5px}
+.foot{color:var(--muted);font-size:11.5px;line-height:1.45;margin-top:16px}
+#card{position:absolute;left:max(14px,env(safe-area-inset-left,0px));bottom:14px;max-width:min(360px,calc(100% - 28px));background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.18);font-size:13px;line-height:1.45}
+#card h3{font:700 15px var(--f-display);margin:0 0 2px;padding-right:22px}
+#card .k{color:var(--muted);font-size:12px}
+#card dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:8px 0 0}
+#card dt{color:var(--muted);font-size:12px} #card dd{margin:0;font-size:12.5px}
+#card .x{position:absolute;top:8px;right:8px;border:0;background:transparent;color:var(--muted);font-size:18px;cursor:pointer;line-height:1}
+.hint{position:absolute;top:12px;left:max(14px,env(safe-area-inset-left,0px));background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:7px;padding:6px 10px;font-size:12px}
+.back{position:absolute;top:12px;right:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:7px;padding:7px 11px;font:600 12.5px var(--f-body);cursor:pointer}
+#news{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:min(430px,calc(100% - 28px));background:var(--panel);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:12px 34px 12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.18);font-size:13px;line-height:1.45;z-index:5}
+#news h3{font:700 15px var(--f-display);margin:0 0 6px}
+#news ul{margin:0;padding-left:16px} #news li+li{margin-top:5px}
+#news .meta{display:block;color:var(--muted);font-size:11.5px}
+#news .x{position:absolute;top:8px;right:8px;border:0;background:transparent;color:var(--muted);font-size:18px;cursor:pointer;line-height:1}
+.nbtn{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:7px;font:500 12.5px var(--f-body);padding:7px 10px;cursor:pointer}
+.nbtn:hover{border-color:var(--accent)}
+.tip{border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:12.5px;line-height:1.45}
+.tip b{display:block;font-size:13px;margin-bottom:2px}
+.tip .ref{display:block;color:var(--muted);font-size:11.5px;margin-top:3px}
+@media (max-width:760px){
+  #app{flex-direction:column}
+  #stage{flex:1 1 55%}
+  aside{width:auto;flex:1 1 45%;border-left:0;border-top:1px solid var(--line)}
+  .head{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px 8px}
+  .head h1{font-size:18px}
+  .body{padding-left:max(16px,env(safe-area-inset-left,0px))}
+  .hint{display:none}
+}
+</style>
+
+<div id="app">
+  <div id="stage">
+    <div id="labels"></div>
+    <div class="hint" id="hint">Arraste para girar · botão direito ou Shift + arrastar para mover · role para aproximar onde o mouse aponta</div>
+    <button class="back" id="back" hidden>Voltar à visão geral</button>
+    <div id="card" hidden></div>
+    <div id="news" role="status" hidden></div>
+  </div>
+  <aside>
+    <div class="head">
+      <h1>Apto 701 · projeto 3D</h1>
+      <p>Duplex com marcenaria e eletros escolhidos. Modelo aproximado a partir das plantas 1:50.</p>
+      <div class="ctrls">
+        <div class="seg" role="group" aria-label="Pavimento">
+          <button id="f1" aria-pressed="false">1º pav.</button>
+          <button id="f2" aria-pressed="true">2º pav.</button>
+          <button id="fb" aria-pressed="false">Os dois</button>
+        </div>
+        <div class="seg" role="group" aria-label="Paredes">
+          <button id="wh" aria-pressed="true">Paredes inteiras</button>
+          <button id="wl" aria-pressed="false">Baixas</button>
+        </div>
+        <div class="seg" role="group" aria-label="Arrastar">
+          <button id="dr" aria-pressed="true">Girar</button>
+          <button id="dm" aria-pressed="false">Mover</button>
+        </div>
+        <div class="seg" role="group" aria-label="Marcenaria do 2º pavimento">
+          <button id="pa" aria-pressed="true">Fresno (atual)</button>
+          <button id="pp" aria-pressed="false">Proposta 2º pav</button>
+        </div>
+        <div class="seg" role="group" aria-label="Torre quente: agora ou como era antes">
+          <button id="ag" aria-pressed="true">Agora</button>
+          <button id="an" aria-pressed="false">Como era antes</button>
+        </div>
+        <button class="nbtn" id="newsBtn">Novidades</button>
+      </div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="t-amb" aria-selected="true">Ambientes</button>
+      <button role="tab" id="t-mar" aria-selected="false">Marcenaria</button>
+      <button role="tab" id="t-ele" aria-selected="false">Eletros</button>
+      <button role="tab" id="t-ate" aria-selected="false">Atenção<span class="n" id="nAte"></span></button>
+    </div>
+    <div class="body" id="panel"></div>
+  </aside>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+"use strict";
+const SRC=document.currentScript?document.currentScript.textContent:'';
+/* ---------- HISTÓRICO DE MUDANÇAS ----------
+   Thuan e Adriana editam esta página juntos. Quem editar (pessoa ou Claude) acrescenta UMA linha
+   no topo da lista: n = maior n + 1, data, nome de quem pediu e o que mudou, em linguagem simples.
+   Quando alguém publica, as telas abertas recarregam sozinhas; esta lista é o aviso de "o que mudou"
+   que aparece para a outra pessoa. Se esquecer a linha, o aviso só diz que a página mudou. */
+const MUDANCAS=[
+ {n:53,d:'02/12/2026',por:'Thuan',t:'O modelo passa a abrir na "Proposta 2º pav" por padrão, para quem recebe o link ver a cristaleira, o aparador com adega e o bar na madeira, e não no Titânio do contrato. O "Fresno (atual)" continua no botão.'},
+ {n:52,d:'02/12/2026',por:'Thuan',t:'Hall: a cristaleira da proposta passa a abrir na opção B (madeira por fora, verde por dentro) como padrão. A opção A continua disponível no botão.'},
+ {n:51,d:'01/12/2026',por:'Thuan',t:'Terraço: saíram o ombrelone da mesa e o pergolado de madeira que cobria a área externa.'},
+ {n:50,d:'01/12/2026',por:'Thuan',t:'Hall: espelho orgânico de 70 × 170 cm sobre a sapateira-banco, com a parte de cima redonda e a de baixo reta, borda dourada. Base a uns 65 cm do chão.'},
+ {n:49,d:'01/12/2026',por:'Thuan',t:'Hall: a sapateira ao lado da porta foi trocada pelo modelo da referência: um banco-sapateira baixo, de madeira com as pontas arredondadas e rodapé recuado, 2 portas de palha com moldura de madeira e uma almofada estofada clara por cima. A anterior aparece em "Como era antes".'},
+ {n:48,d:'01/12/2026',por:'Thuan',t:'Hall: bar da casa no aparador, ao lado da cristaleira. A fiada de cima da colmeia saiu e no lugar dela entrou um nicho embutido de cima para baixo: um recorte no tampo com uma caixa por baixo, onde as garrafas ficam em pé, aparecendo do meio para cima. Fita de LED quente (2000) por dentro, logo abaixo do tampo. A colmeia fica com 4 fiadas.'},
+ {n:47,d:'01/12/2026',por:'Thuan',t:'Sala: a prateleira sobre a TV ficou do mesmo comprimento do rack (≈ 3,80 m), com a planta pendente na ponta direita. Saíram as 3 peças pretas que ficavam acima da TV (eram luminárias de sobrepor do painel antigo).'},
+ {n:46,d:'01/12/2026',por:'Thuan',t:'Sala: TV baixada para a altura padrão (centro da tela a ≈ 1,09 m do chão, 13 cm acima do rack). Entrou uma prateleira de madeira sobre a TV com uma planta pendente em cima e uma planta de piso ao lado do rack. Rack e prateleira com os cantos arredondados.'},
+ {n:45,d:'01/12/2026',por:'Thuan',t:'Cozinha: voltou um nicho sobre a geladeira, só o nicho aéreo (sem a madeira descendo do lado da geladeira). Por fora na madeira escolhida e por dentro no verde da bancada da janela. No canto do nicho, um vaso com planta pendente, os ramos caindo pela frente.'},
+ {n:44,d:'01/12/2026',por:'Thuan',t:'Cozinha × lavanderia: saiu a parede de alvenaria. No lugar dela fica só uma divisória de marcenaria (na madeira escolhida), com a porta de correr embutida dentro dela. A torre vassoureiro fica encostada atrás, do lado da lavanderia, e a geladeira continua encostada na divisória (≈ 8 cm mais para o lado da lavanderia).'},
+ {n:43,d:'01/12/2026',por:'Thuan',t:'Cesto fruteira: o fundo dos dois cestos e as paredes do vão (laterais, fundo e base) passam a ser de madeira, na madeira escolhida (Fresno Douro no atual; na proposta, a madeira selecionada no painel, mudando junto quando ela muda).'},
+ {n:42,d:'01/12/2026',por:'Thuan',t:'Cozinha: no canto da bancada da parede (ao lado da lavanderia) entrou um filtro de água em cima do tampo e, logo abaixo, a última porta do armário virou um cesto fruteira deslizante com 2 cestos aramados. As outras 7 portas continuam.'},
+ {n:41,d:'01/12/2026',por:'Thuan',t:'Cozinha: saiu o armário em volta da geladeira (laterais, nicho e fechamento de cima); fica só a geladeira. Lavanderia: saíram os armários suspensos sobre o tanque e a máquina; no lugar, um vidro fixo incolor temperado de 2,34 × 0,85 m com esquadria igual à da janela, alinhado no alto com a janela ao lado. Os dois aparecem em "Como era antes".'},
+ {n:40,d:'01/12/2026',por:'Thuan',t:'Sala 2º pav: saiu a parede alta do lado de fora da janela ao lado da parede da TV. No lugar fica só o guarda-corpo do terraço (1,05 m), igual ao resto do terraço, e a janela fica livre.'},
+ {n:39,d:'01/12/2026',por:'Thuan',t:'Sala 2º pav: saiu o painel de marcenaria atrás da TV (madeira e Fontana). A parede passa a ser revestida de travertino anticato em pastilhas 10 × 10 com cantos arredondados, até 2,30 m de altura, em L: parede da TV (5,00 m) virando para a parede ao lado da subida da escada. Por ser revestimento da parede, ele abaixa junto no botão "Baixas". O rack continua.'},
+ {n:38,d:'01/12/2026',por:'Thuan',t:'Nicho em cima da geladeira menor: voltou ao tamanho do vão de antes (de 1,98 a 2,36 m), agora um nicho só, com o lado de dentro na cor da bancada da janela. Acima dele fica fechado, na madeira.'},
+ {n:37,d:'01/12/2026',por:'Thuan',t:'Nicho em cima da geladeira: virou um vão só, sem a prateleira do meio, com moldura na madeira e o lado de dentro (fundo, laterais, base e teto) na mesma cor da bancada grande da janela. Trocando a cor da bancada, o nicho muda junto.'},
+ {n:36,d:'01/12/2026',por:'Thuan',t:'Torre quente saiu: o vão entre a cozinha e o hall virou passagem aberta. O forno foi para a ilha, embutido embaixo do cooktop, e o micro-ondas ficou embutido embaixo da bancada da parede, de frente para o forno. No hall saíram as duas portas espelhadas (costas da torre e armário lateral): ficam só a cristaleira e o aparador com as adegas. O botão "Como era antes" no topo mostra a versão anterior.'},
+ {n:35,d:'10/11/2026',por:'Adriana',t:'Hall 2º pav conforme a foto da marcenaria: ao lado do aparador, bloco alto com 2 portas espelhadas de mesma largura (costas da torre quente e porta do armário lateral, que agora abre para o hall), com bordas em madeira.'},
+ {n:34,d:'10/11/2026',por:'Adriana',t:'Madeiras da proposta: ficaram só Acácia Japonesa, Carvalho Avelã Design e Carvalho Hannover. A sapateira do hall agora acompanha a madeira escolhida para o restante do apartamento.'},
+ {n:33,d:'10/11/2026',por:'Adriana',t:'Atualizações da marcenaria (fotos do projeto): torre quente com 2 gavetas embaixo, forno, micro e porta em cima; nicho aberto sobre a geladeira, com a lateral funda ao lado dela; cristaleira só com prateleiras de vidro e LED; aparador com a colmeia ao lado da cristaleira e a adega ao lado da torre, papel de parede e quadro de vinhos. Proposta: madeiras trocadas pelas da loja (Acácia Japonesa, Nogueira Âmbar, Carvalho Avelã Design e Carvalho Amêndoa) e escolha do verde (Sálvia Matt ou Relva). Quarto suíte: díptico de folhas acima da cama. Escritório: frigobar Suggar FB461 46 L inox.'},
+ {n:32,d:'09/11/2026',por:'Adriana',t:'Proposta 2º pav: os frisos da bancada Salvia da janela (puxador na quina de cima e as divisões entre portas e gavetas) passaram para a cor da madeira da proposta.'},
+ {n:31,d:'07/11/2026',por:'Adriana',t:'Cristaleira do hall (proposta) com duas opções para comparar: A, como estava (Salvia por fora e madeira por dentro), e B (madeira da proposta por fora e Verde Salvia por dentro). Troque no botão "Cristaleira do hall".'},
+ {n:30,d:'07/11/2026',por:'Adriana',t:'Hall 2º pav: o aparador agora vai da cristaleira até a torre quente (que tem o espelho nas costas). A adega fica na ponta da cristaleira e o espaço ao lado dela é uma colmeia para vinhos.'},
+ {n:29,d:'07/11/2026',por:'Adriana',t:'Sala: entrou o sofá que vocês já têm (Coliseu 2,30 m, retrátil e reclinável, linho cor 301, mostrado fechado). A mesa de centro em frente ao sofá saiu.'},
+ {n:28,d:'07/11/2026',por:'Adriana',t:'Visualização: no botão "Baixas", além de baixar as paredes, as janelas e as portas de vidro somem, para enxergar melhor os ambientes.'},
+ {n:27,d:'07/11/2026',por:'Adriana',t:'Ilha: nas duas pontas a pedra desce até o chão (continuação do tampo) em toda a profundidade da pedra de cima. Do lado do cooktop tem um nicho de temperos; do lado da lava-louças é só a pedra.'},
+ {n:26,d:'07/11/2026',por:'Adriana',t:'Banquetas da ilha no estilo da foto (concha de madeira curvada, couro caramelo, pés de madeira e aro preto), puxadas para trás, com o encosto virado para as torres e o assento de frente para o balcão.'},
+ {n:25,d:'07/11/2026',por:'Adriana',t:'2º pav nas medidas reais da planta cotada (esc. 1/50): parede da TV, parede entre a cozinha e o hall (≈ 49 cm mais para o lado da cozinha), parede da lavanderia/A.S., parede lateral da cozinha e do lavabo. A ilha ficou com 325 × 110 cm (70 de base + 40 de balcão para as banquetas) e a bancada grande da janela vai até a parede, mantendo o dente. Os móveis planejados não mudaram: só acompanharam as paredes.'},
+ {n:24,d:'07/11/2026',por:'Adriana',t:'Sala: o aparador grande atrás do sofá saiu. Não vai ter aparador ali.'},
+ {n:23,d:'07/11/2026',por:'Adriana',t:'Parede do terraço no 2º pav: a porta de vidro continua do tamanho original; saiu só a janela ao lado dela, a que fica ao lado da piscina. No lugar ficou parede com uma arandela no meio. A janela ao lado da parede da TV continua.'},
+ {n:22,d:'07/11/2026',por:'Adriana',t:'Mesa de jantar encostada na ponta da ilha (os pendentes acompanharam).'},
+ {n:21,d:'07/11/2026',por:'Adriana',t:'Cozinha gourmet: a mesa ao lado da ilha foi trocada por uma mesa de 4 lugares com tampo de vidro branco e base em madeira, com 4 cadeiras de madeira, encosto em palha e assento estofado claro (como a foto enviada).'},
+ {n:20,d:'07/11/2026',por:'Adriana',t:'Torre quente: acima dela é parede, então a torre termina logo acima do micro-ondas (a porta de cima saiu). Na proposta, o espaço acima do micro vira um nicho aberto com o Verde Salvia por dentro e LED. O espelho nas costas da torre acompanha a nova altura.'},
+ {n:19,d:'07/11/2026',por:'Adriana',t:'Proposta 2º pav: torre quente, armário lateral do hall (ao lado dela) e armário sobre a geladeira passam a ser inteiros na madeira da proposta, inclusive as portas (com friso na quina). O Salvia fica na bancada da parede e na cristaleira.'},
+ {n:18,d:'07/11/2026',por:'Adriana',t:'Hall 2º pav: o armário gigante ao lado da porta saiu. No lugar entra uma sapateira com banco (assento e encosto estofados, nicho para sapatos embaixo do banco e armário com porta em palha), em Carvalho Hannover, sobre base com pés palito.'},
+ {n:17,d:'07/11/2026',por:'Adriana',t:'Torre quente (forno e micro) entra no vão onde hoje é uma porta entre a cozinha e o hall: fica rente à parede do lado da cozinha e avança para o hall, ao lado do armário lateral. Nas costas dela, virado para o hall, vai um espelho (o espelho comprido da parede saiu).'},
+ {n:16,d:'07/11/2026',por:'Adriana',t:'Ajustes na proposta do 2º pav: puxador passa a ser friso na quina (cava usinada no próprio MDF, sem estilo provençal); madeiras em estudo agora são Freijó e Fresno Aveiro (Guararapes) e Carvalho Hannover (Duratex). Cozinha: a geladeira fica encostada na separação e porta da lavanderia, sem o armário da torre. Ilha: fundo virado para a sala em pedra, por causa das banquetas. Sala: painel e rack só trocam o Fresno Douro pela madeira nova (sem Salvia).'},
+ {n:15,d:'07/11/2026',por:'Adriana',t:'Nova visualização: proposta de marcenaria do 2º pav, trocando o Fresno Douro (achamos opaco) por uma madeira mais viva, intercalada com o Verde Salvia. Use o botão "Proposta 2º pav" no topo e escolha entre Carvalho Natural, Roble Catedral e Freijó. O 1º pav continua em Fresno.'},
+ {n:14,d:'07/11/2026',por:'Adriana',t:'Hall 2º pav corrigido: a cristaleira fica ao lado da porta do lavabo; ao lado dela, o aparador, só da largura da adega; depois, o espelho; e, por último, o armário lateral em Fresno Douro, com a porta abrindo para a passagem lateral. Sala: o aparador atrás do sofá não foi contratado com a marcenaria (agora em tom neutro).'},
+ {n:13,d:'07/11/2026',por:'Adriana',t:'Hall 2º pav: atrás da parede branca da cozinha, junto da passagem para a sala, entra um armário lateral com prateleiras (ainda sem desenho). Atrás da torre quente fica um espelho, e a cristaleira vem logo ao lado dele; o aparador com adega foi para depois da cristaleira.'},
+ {n:12,d:'07/11/2026',por:'Adriana',t:'Cozinha: parede das torres corrigida conforme o projeto da marcenaria. Da geladeira para a sala: geladeira, parede branca, torre quente (forno e micro), outra parede branca e, logo depois, a passagem para a sala. O painel vazado que ficava nesse canto saiu.'},
+ {n:11,d:'29/10/2026',por:'Thuan',t:'Ilha: coifa redonda (cilíndrica, inox) sobre o cooktop, descendo do teto até 70 cm acima dele, como a coifa Suggar da foto.'},
+ {n:10,d:'29/10/2026',por:'Thuan',t:'Coifa B redesenhada: formato piramidal (triangular vista de lado), 120 × 70 cm, com saia reta embaixo, corpo afunilando até o tubo de 150 mm e maior que a coifa A.'},
+ {n:9,d:'29/10/2026',por:'Thuan',t:'Coifa da churrasqueira com duas opções para comparar: A (ilha 100 × 60, motor 2.000 m³/h) e B (ilha 120 × 70 com kit de 3 m de tubo de 150 mm, curva de 90° e exaustor de 150 mm). Na cozinha ou na aba Eletros, o botão "Coifa da churrasqueira" troca uma pela outra no 3D.'},
+ {n:8,d:'29/10/2026',por:'Thuan',t:'Navegação: o zoom agora vai até onde o mouse aponta, e o novo botão "Arrastar: Girar | Mover" deixa andar pela casa. No modo Mover, arrastar para baixo leva para o fundo. Botão direito ou Shift + arrastar também movem.'},
+ {n:7,d:'29/10/2026',por:'Thuan',t:'Cozinha gourmet: churrasqueira Scheer Parrilla 585 mm ao lado da porta do terraço, dominó Tramontina a 3 cm dela e, por cima, coifa de ilha 100 × 60 × 100 cm com motor de 2.000 m³/h e chaminé para fora.'},
+ {n:6,d:'18/10/2026',por:'Adriana',t:'Geladeira comprada: Electrolux IM8IS 585 L French Door, 127 V (pedido (nº omitido), (valor omitido)). Ela aparece no nicho da torre da cozinha, entre a torre quente e o armário da torre.'},
+ {n:5,d:'16/10/2026',por:'Thuan',t:'Balcão da cozinha e ilha em granito Branco Siena. Piso da casa toda em Porcelanato Acetinado Armani Acqua, menos nos quartos (suíte com closet, Quarto 1 e Quarto 2), que continuam em madeira.'},
+ {n:4,d:'16/10/2026',por:'Thuan',t:'Escritório: fica só a janela do canto esquerdo. A janela da parede da ponta foi retirada.'},
+ {n:3,d:'16/10/2026',por:'Thuan',t:'Lavanderia: a porta de correr em Fresno Douro passou para o fim da parede da cozinha, onde ficava a torre vassoureiro. A torre foi para o lugar da antiga porta.'},
+ {n:2,d:'16/10/2026',por:'Thuan',t:'Janela do lavabo agora abre para dentro da lavanderia. A janela da lavanderia passou para a parede externa oposta, do lado esquerdo.'},
+ {n:1,d:'16/10/2026',por:'Adriana',t:'Escritório aberto para o hall íntimo, sem parede. Oratório na parede entre o hall e o Quarto 1.'}
+];
+/* ---------- coordinate system: plan pixels from the 1:50 sheets (1 px ≈ 1.05 cm) ---------- */
+const S=0.0105, OX=1000, OY=700, H=2.8, F2=3.0;
+let DX=0, DY=0, BASE=0, GROUP=null;
+const X=px=>(px+DX-OX)*S, Z=py=>(py+DY-OY)*S;
+
+/* ---------- procedural textures ---------- */
+function cv(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);return c}
+function rnd(seed){let s=seed;return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646}}
+function woodC(base,dark,seed,dir){return cv(256,256,(g,w,h)=>{const r=rnd(seed);g.fillStyle=base;g.fillRect(0,0,w,h);
+  for(let i=0;i<120;i++){g.strokeStyle=dark;g.globalAlpha=.05+r()*.13;g.lineWidth=.5+r()*1.6;const x=r()*w;g.beginPath();
+    for(let y=0;y<=h;y+=16){const xx=x+Math.sin(y/40+i)*3*r();dir?g.lineTo(y,xx):g.lineTo(xx,y)}g.stroke()}g.globalAlpha=1})}
+function linenC(base,seed){return cv(256,256,(g,w,h)=>{const r=rnd(seed);g.fillStyle=base;g.fillRect(0,0,w,h);
+  for(let i=0;i<w;i+=2){g.globalAlpha=.03+r()*.04;g.fillStyle=r()>.5?'#fff':'#5a554c';g.fillRect(i,0,1,h);g.fillRect(0,i,w,1)}g.globalAlpha=1})}
+function marbleC(base,vein,seed){return cv(512,512,(g,w,h)=>{const r=rnd(seed);g.fillStyle=base;g.fillRect(0,0,w,h);
+  for(let i=0;i<14;i++){g.strokeStyle=vein;g.globalAlpha=.15+r()*.3;g.lineWidth=.6+r()*2.4;g.beginPath();let x=r()*w,y=0;g.moveTo(x,y);
+    while(y<h){x+=(r()-.45)*40;y+=20+r()*30;g.lineTo(x,y)}g.stroke()}g.globalAlpha=1})}
+function speckC(base,cols,seed,n){return cv(256,256,(g,w,h)=>{const r=rnd(seed);g.fillStyle=base;g.fillRect(0,0,w,h);
+  for(let i=0;i<(n||2600);i++){g.fillStyle=cols[(r()*cols.length)|0];g.globalAlpha=.35+r()*.5;const s=.6+r()*1.8;g.fillRect(r()*w,r()*h,s,s)}g.globalAlpha=1})}
+function plankC(base,seed){return cv(512,512,(g,w,h)=>{const r=rnd(seed);for(let i=0;i<8;i++){const t=r();
+  g.fillStyle=`hsl(36,${22+t*10}%,${78+t*6}%)`;g.fillRect(0,i*64,w,64);g.fillStyle='rgba(90,70,40,.25)';g.fillRect(0,i*64,w,1.5);
+  for(let k=0;k<18;k++){g.globalAlpha=.06+r()*.07;g.fillStyle='#7a6043';g.fillRect(0,i*64+r()*64,w,.8)}g.globalAlpha=1;g.fillStyle='rgba(90,70,40,.2)';g.fillRect(r()*w,i*64,1.5,64)}})}
+function latticeC(){return cv(256,256,(g,w,h)=>{g.clearRect(0,0,w,h);g.strokeStyle='#fff';g.lineWidth=14;g.lineCap='square';
+  g.strokeRect(7,7,w-14,h-14);[[0,40,256,180],[0,200,200,0],[60,256,256,60],[120,0,256,230],[0,120,150,256]].forEach(l=>{g.beginPath();g.moveTo(l[0],l[1]);g.lineTo(l[2],l[3]);g.stroke()})})}
+function caneC(){return cv(256,256,(g,w,h)=>{g.fillStyle='#e2cfa6';g.fillRect(0,0,w,h);g.strokeStyle='#b8995f';g.lineWidth=3;
+  for(let i=-w;i<w*2;i+=16){g.beginPath();g.moveTo(i,0);g.lineTo(i+h,h);g.stroke();g.beginPath();g.moveTo(i,h);g.lineTo(i+h,0);g.stroke()}
+  g.strokeStyle='#c9ad74';for(let i=0;i<w;i+=16){g.fillStyle='#8a6d3e';for(let j=0;j<h;j+=16){g.beginPath();g.arc(i+8,j+8,3.2,0,7);g.fill()}}})}
+function armaniC(seed){return cv(512,512,(g,w,h)=>{const r=rnd(seed);g.fillStyle='#c9cdcc';g.fillRect(0,0,w,h);
+  for(let i=0;i<5;i++){g.globalAlpha=.08;g.fillStyle=i%2?'#e3e6e5':'#aeb3b2';g.beginPath();g.ellipse(r()*w,r()*h,80+r()*160,40+r()*90,r()*3,0,7);g.fill()}
+  for(let i=0;i<18;i++){g.strokeStyle=i%3?'#f1f2f0':'#8f9493';g.globalAlpha=.18+r()*.35;g.lineWidth=.5+r()*2.2;g.beginPath();let x=r()*w,y=r()*h;g.moveTo(x,y);
+    for(let k=0;k<9;k++){x+=(r()-.3)*70;y+=(r()-.5)*60;g.lineTo(x,y)}g.stroke()}
+  g.globalAlpha=1;g.fillStyle='#a9adac';g.fillRect(0,0,w,2);g.fillRect(0,0,2,h)})}
+function tex(c,rep){const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;if(rep)t.repeat.set(rep[0],rep[1]);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t}
+const M=(o)=>new THREE.MeshStandardMaterial(Object.assign({roughness:.75,metalness:0},o));
+
+/* ---------- finishes from the marcenaria prints ---------- */
+const FIN={
+  oliva:{nome:'Verde Oliva',linha:'Guararapes · Colors',cor:'#3b3b27',onde:['Banho suíte · gabinete']},
+  ardosia:{nome:'Azul Ardósia',linha:'Guararapes · Colors',cor:'#6b8794',onde:['Banho social · gabinete']},
+  fresno:{nome:'Fresno Douro',linha:'Guararapes · Madeiras do Mundo',cor:'#b99b6e',wood:'#8c6d45',onde:['Circulação · armário','Escritório · tampo, painel e prateleiras','Sala 2º pav · rack','Cozinha gourmet · nicho da geladeira e porta da lavanderia','Hall íntimo · fechamento sob a escada']},
+  areia:{nome:'Areia',linha:'Guararapes · Colors',cor:'#dcc6a6',onde:['Escritório · armários baixos','Quarto suíte · corpo do rack','Cozinha gourmet · frentes da ilha','Lavanderia · armários e torre vassoureiro']},
+  tijolo:{nome:'Tijolo',linha:'Guararapes · Colors',cor:'#a55a3d',onde:['Lavabo · gabinete e nichos']},
+  linho:{nome:'Linho Belga',linha:'Duratex · Linha Sense',cor:'#b4afa7',linen:true,onde:['Quarto 1 · guarda-roupa','Quarto suíte · painéis da TV e porta de correr do closet']},
+  salvia:{nome:'Sálvia Matt',linha:'Arauco',cor:'#6b7462',onde:['Cozinha gourmet · armários da bancada da parede','Cozinha gourmet · nicho sobre a geladeira (por dentro)']},
+  palha:{nome:'Palha indiana',linha:'Frentes de rack · contrato contrato da marcenaria',cor:'#e2cfa6',cane:true,onde:['Sala 2º pav · frentes do rack','Quarto suíte · frentes das gavetas do rack','Hall 2º pav · portas da sapateira-banco']},
+  madeira:{nome:'Acácia Japonesa',linha:'Proposta 2º pav · Guararapes',cor:'#a9784f',wood:'#5e3c22',onde:['Hall 2º pav · sapateira com banco ao lado da porta','Sala 2º pav · rack (no lugar do Fresno Douro)','Cozinha gourmet · armário sobre a geladeira (inteiro) e frentes da ilha','Lavanderia · painel e porta de correr (lado da cozinha)','Hall 2º pav · fundo da cristaleira e aparador']},
+  titanio:{nome:'Titânio Trama',linha:'Duratex · contrato contrato da marcenaria',cor:'#5e5953',onde:['Hall 2º pav · cristaleira e aparador com adega']}
+};
+const swatchCanvas={};
+for(const k in FIN){const f=FIN[k];let c;
+  if(f.cane)c=caneC(); else if(f.wood)c=woodC(f.cor,f.wood,7,true); else if(f.linen)c=linenC(f.cor,11); else if(f.marble)c=marbleC(f.cor,'#9f9488',5); else c=speckC(f.cor,['#4d4944','#6e6963',f.cor],3,f.cor==='#5e5953'?6000:10);
+  swatchCanvas[k]=c; f.mat=M({map:tex(c),roughness:f.marble?.35:.62}); f.meshes=[];}
+const MAT={
+  wall:M({color:'#f3f1ec',roughness:.9}), wallBath:M({map:tex(speckC('#cfcfcb',['#b9b9b4','#e2e2de'],9,4000),[2,2]),roughness:.85}),
+  rock:M({map:tex(speckC('#a9a49b',['#7f7a71','#cfc9bf','#5f5b55'],21,9000),[1,1]),roughness:.95}),
+  floor1:M({map:tex(plankC('#d9cbb5',4),[6,6]),roughness:.7}), floor2:M({map:tex(speckC('#e4ddd0',['#d3cab9','#efe9de'],6,5000),[8,8]),roughness:.6}),
+  bathFloor:M({map:tex(speckC('#b5b5b1',['#9f9f9b','#c9c9c5'],8,5000),[3,3])}), deck:M({map:tex(woodC('#9a7b5a','#5e4630',12,true),[4,4]),roughness:.85}),
+  terr:M({map:tex(speckC('#a7a49d',['#8f8b84','#bab6ad'],13,5000),[6,6]),roughness:.95}),
+  granite:M({map:tex(speckC('#cdcac3',['#8e8a83','#f2efe9','#5d5a55'],17,7000),[2,1]),roughness:.4}),
+  siena:M({map:tex(speckC('#e7e3db',['#8c8780','#3e3c39','#b9b0a2','#f6f4ef','#6f6a63'],23,9000),[3,1]),roughness:.5}),
+  armani:M({map:tex(armaniC(27),[1/0.9,1/0.9]),roughness:.45}),
+  graniteDark:M({map:tex(speckC('#55565a',['#3b3c40','#77787c','#202124'],19,7000),[3,1]),roughness:.35}),
+  white:M({color:'#f7f7f5',roughness:.35}), cream:M({color:'#e9e2d5'}), neutral:M({color:'#ece7de'}),
+  inox:M({color:'#c4c7c9',metalness:.75,roughness:.32}), black:M({color:'#18191b',roughness:.3,metalness:.2}), blackGlass:M({color:'#0d0e10',roughness:.12,metalness:.4}),
+  glass:new THREE.MeshPhysicalMaterial({color:'#bcd7e0',transparent:true,opacity:.22,roughness:.05,metalness:0,depthWrite:false}),
+  frame:M({color:'#222426',roughness:.5,metalness:.3}), sofa:M({color:'#8f8d88',roughness:.95}), rug:M({color:'#b9b4ab',roughness:1}),
+  fabric:M({color:'#e8e4dc',roughness:1}), cushion:M({color:'#5f7a86',roughness:1}), wood:M({map:tex(woodC('#8a6845','#4e3822',33,true)),roughness:.6}),
+  water:M({color:'#5fb3c4',roughness:.1,metalness:.1,transparent:true,opacity:.85}), plant:M({color:'#4f7a46',roughness:.9}), pot:M({color:'#6b6660'}),
+  gold:M({color:'#b08d4a',metalness:.8,roughness:.35}), seam:M({color:'#2b2724',roughness:.9}), tv:M({color:'#0c0c0e',roughness:.2,metalness:.3}),
+  umbrella:M({color:'#e9e4da',roughness:.9,side:THREE.DoubleSide}), step:M({map:tex(woodC('#a98457','#6b4e2e',41,true)),roughness:.6}),
+  mirror:M({color:'#c9d8de',metalness:.25,roughness:.08}), lattice:null, chairFab:M({color:'#c7b394',roughness:1}), glow:new THREE.MeshStandardMaterial({color:'#f6e2b8',emissive:'#f2c879',emissiveIntensity:.8})
+};
+MAT.lattice=new THREE.MeshStandardMaterial({color:FIN.fresno.cor,map:tex(latticeC()),alphaTest:.5,transparent:false,side:THREE.DoubleSide,roughness:.6});
+FIN.fresno.extra=[MAT.lattice];
+/* ---------- proposta 2º pav: madeiras mais vivas para intercalar com o Salvia ---------- */
+const WOODS={
+  acacia:{nome:'Acácia Japonesa',linha:'Guararapes · Evidências',cor:'#a9784f',dark:'#5e3c22',d:'Castanho médio com veios mais escuros e marcados. A mais sóbria das três.'},
+  avela:{nome:'Carvalho Avelã Design',linha:'Duratex · nº 34',cor:'#b97a4c',dark:'#7a4628',d:'Carvalho acobreado de veio reto e fino, bem uniforme. Quente e moderno.'},
+  hannover:{nome:'Carvalho Hannover',linha:'Duratex',cor:'#b9875a',dark:'#6c4728',d:'Carvalho em tom médio e quente, com veio de carvalho. Fica entre a Acácia e o Avelã.'}
+};
+const GREENS={
+  salvia:{nome:'Sálvia Matt',linha:'Arauco',cor:'#6b7462',d:'Verde acinzentado mais fechado (o que já estava no projeto).'},
+  relva:{nome:'Relva',linha:'Guararapes · Evidências nº 24',cor:'#868a77',d:'Verde mais claro e acinzentado, mais suave.'}
+};
+for(const k in GREENS){GREENS[k].cv=speckC(GREENS[k].cor,['#4d4944','#6e6963',GREENS[k].cor],3,10);GREENS[k].tx=tex(GREENS[k].cv)}
+for(const k in WOODS){WOODS[k].cv=woodC(WOODS[k].cor,WOODS[k].dark,7,false);WOODS[k].tx=tex(WOODS[k].cv)}
+let PROP=false,WOOD='acacia',GREEN='salvia';
+const SALVIA_ONDE=FIN.salvia.onde.slice();
+const SALVIA_PROP=['Cozinha gourmet · armários da bancada da parede','Cozinha gourmet · nicho sobre a geladeira (por dentro)','Hall 2º pav · cristaleira (base e moldura)'];
+
+/* ---------- scene ---------- */
+const stage=document.getElementById('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(45,1,.05,200);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.dampingFactor=.08;controls.maxPolarAngle=Math.PI*.495;controls.minDistance=.3;controls.maxDistance=40;
+controls.screenSpacePanning=false;controls.panSpeed=1.2; // mover desliza pelo piso: arrastar para baixo leva para o fundo
+if(controls.listenToKeyEvents)controls.listenToKeyEvents(window); // setas do teclado também movem
+scene.add(new THREE.HemisphereLight('#ffffff','#b8ad9c',.75));
+const sun=new THREE.DirectionalLight('#fff6e8',.85);sun.position.set(-6,14,9);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-11,right:11,top:11,bottom:-11,near:1,far:40});sun.shadow.bias=-.0006;scene.add(sun);
+scene.add(new THREE.AmbientLight('#ffffff',.18));
+
+const floors={1:new THREE.Group(),2:new THREE.Group()};scene.add(floors[1],floors[2]);
+const wallsLow=[]; // [mesh, fullHeight, base]
+const glazing=[]; // vidros e caixilhos de janelas e portas de vidro: somem no modo "Baixas"
+const pickables=[];
+
+function add(mesh,info,fin){mesh.castShadow=true;mesh.receiveShadow=true;GROUP.add(mesh);
+  if(info){mesh.userData.info=info;pickables.push(mesh)} if(fin)FIN[fin].meshes.push(mesh);return mesh}
+/* box from plan px rectangle + heights in metres */
+function box(x1,y1,x2,y2,z0,z1,mat,info,fin){
+  const w=Math.abs(X(x2)-X(x1)),d=Math.abs(Z(y2)-Z(y1)),h=z1-z0;
+  const m=new THREE.Mesh(new THREE.BoxGeometry(Math.max(w,.005),Math.max(h,.005),Math.max(d,.005)),mat);
+  m.position.set((X(x1)+X(x2))/2,BASE+z0+h/2,(Z(y1)+Z(y2))/2);return add(m,info,fin)}
+/* box com os cantos arredondados vistos de cima (raio r em px da planta) */
+function rbox(x1,y1,x2,y2,z0,z1,mat,info,fin,r){
+  const ax=X(Math.min(x1,x2)),az=Z(Math.min(y1,y2)),w=Math.abs(X(x2)-X(x1)),d=Math.abs(Z(y2)-Z(y1));r=Math.min(r*S,w/2-.001,d/2-.001);
+  const s=new THREE.Shape(),P=Math.PI;s.moveTo(r,0);s.lineTo(w-r,0);s.absarc(w-r,r,r,-P/2,0);s.lineTo(w,d-r);s.absarc(w-r,d-r,r,0,P/2);
+  s.lineTo(r,d);s.absarc(r,d-r,r,P/2,P);s.lineTo(0,r);s.absarc(r,r,r,P,1.5*P);
+  const g=new THREE.ExtrudeGeometry(s,{depth:z1-z0,bevelEnabled:false,curveSegments:10});g.rotateX(P/2);
+  const m=new THREE.Mesh(g,mat);m.position.set(ax,BASE+z1,az);return add(m,info,fin)}
+function cyl(x,y,r,z0,z1,mat,info,seg){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,z1-z0,seg||24),mat);m.position.set(X(x),BASE+(z0+z1)/2,Z(y));return add(m,info)}
+/* cabinet run with door seams on its front face; face: 'n','s','e','w' = side facing the room */
+function cab(x1,y1,x2,y2,z0,z1,fin,info,face,n,opts){
+  opts=opts||{};const mat=typeof fin==='string'?FIN[fin].mat:fin;
+  const m=box(x1,y1,x2,y2,z0,z1,mat,info,typeof fin==='string'?fin:null);
+  const horiz=face==='n'||face==='s';const L=horiz?(x2-x1):(y2-y1);n=n||Math.max(1,Math.round(L*S/.5));
+  const seamT=.004,eps=.003;
+  const fy=face==='n'?Math.min(y1,y2):Math.max(y1,y2), fx=face==='w'?Math.min(x1,x2):Math.max(x1,x2);
+  const sgn=(face==='n'||face==='w')?-1:1;
+  for(let i=1;i<n;i++){const p=(horiz?x1:y1)+L*i/n;
+    const s=new THREE.Mesh(new THREE.BoxGeometry(horiz?seamT:.004,z1-z0-.01,horiz?.004:seamT),MAT.seam);
+    s.position.set(horiz?X(p):X(fx)+sgn*eps,BASE+(z0+z1)/2,horiz?Z(fy)+sgn*eps:Z(p));GROUP.add(s)}
+  (opts.rows||[]).forEach(hh=>{const s=new THREE.Mesh(new THREE.BoxGeometry(horiz?L*S:.004,seamT,horiz?.004:L*S),MAT.seam);
+    s.position.set(horiz?X((x1+x2)/2):X(fx)+sgn*eps,BASE+hh,horiz?Z(fy)+sgn*eps:Z((y1+y2)/2));GROUP.add(s)});
+  return m}
+/* wall segment with openings: ops [{s,e,k:'d'|'w'|'g'|'o',sill,head}] distances in px from start */
+function wall(x1,y1,x2,y2,o){o=o||{};const t=o.t||.13,h=o.h||H,mat=o.mat||MAT.wall,ops=(o.ops||[]).slice().sort((a,b)=>a.s-b.s);
+  const ax=X(x1),az=Z(y1),bx=X(x2),bz=Z(y2),len=Math.hypot(bx-ax,bz-az),ang=Math.atan2(bz-az,bx-ax);
+  const piece=(a,b,z0,z1,m,low)=>{if(b-a<.005||z1-z0<.005)return;const g=new THREE.BoxGeometry(b-a,z1-z0,m===MAT.glass?.02:t);const me=new THREE.Mesh(g,m);
+    const mid=(a+b)/2;me.position.set(ax+Math.cos(ang)*mid,BASE+(z0+z1)/2,az+Math.sin(ang)*mid);me.rotation.y=-ang;
+    if(m!==MAT.glass){me.castShadow=true;me.receiveShadow=true}GROUP.add(me);if(low!==false&&m!==MAT.glass)wallsLow.push({m:me,z0,z1,base:BASE});else glazing.push(me);return me};
+  let cur=0;const pxl=len/S;
+  ops.forEach(op=>{const s=op.s*S,e=op.e*S;piece(cur,s,0,h,mat);
+    if(op.k==='d'){piece(s,e,2.1,h,mat)}
+    else if(op.k==='o'){piece(s,e,o.head||2.3,h,mat)}
+    else if(op.k==='w'||op.k==='g'){const sill=op.k==='g'?0:(op.sill??1.0),head=op.head??(op.k==='g'?2.4:2.2);
+      piece(s,e,0,sill,mat);piece(s,e,head,h,mat);piece(s,e,sill,head,MAT.glass,false);
+      // frame
+      [[s,s+.04],[e-.04,e]].forEach(([a,b])=>piece(a,b,sill,head,MAT.frame,false));piece(s,e,head-.04,head,MAT.frame,false);piece(s,e,sill,sill+.04,MAT.frame,false);
+      if(op.k==='g'){const mid=(s+e)/2;piece(mid-.02,mid+.02,sill,head,MAT.frame,false)}}
+    cur=e});
+  piece(cur,len,0,h,mat);
+}
+function slab(pts,y,mat,holes,thick){const sh=new THREE.Shape(pts.map(p=>new THREE.Vector2(X(p[0]),-Z(p[1]))));
+  (holes||[]).forEach(hp=>sh.holes.push(new THREE.Path(hp.map(p=>new THREE.Vector2(X(p[0]),-Z(p[1]))))));
+  const g=new THREE.ExtrudeGeometry(sh,{depth:thick||.02,bevelEnabled:false});g.rotateX(-Math.PI/2);
+  const m=new THREE.Mesh(g,mat);m.position.y=BASE+y-(thick||.02);m.receiveShadow=true;GROUP.add(m);return m}
+function rect(x1,y1,x2,y2,y,mat){return slab([[x1,y1],[x2,y1],[x2,y2],[x1,y2]],y,mat,null,.012)}
+
+/* small furniture helpers */
+function bed(x1,y1,x2,y2,headSide,info){box(x1,y1,x2,y2,0,.38,MAT.neutral,info);
+  const pad=6;let hb;
+  if(headSide==='s'){box(x1,y1+2,x2,y2,.38,.55,MAT.fabric,info);hb=box(x1-4,y2-6,x2+4,y2,0,1.15,MAT.cream,info);
+    box(x1+pad,y2-40,(x1+x2)/2-3,y2-10,.55,.68,MAT.white);box((x1+x2)/2+3,y2-40,x2-pad,y2-10,.55,.68,MAT.white);box(x1,y1+2,x2,y1+45,.55,.58,MAT.cushion)}
+  else if(headSide==='n'){box(x1,y1,x2,y2-2,.38,.55,MAT.fabric,info);hb=box(x1-4,y1,x2+4,y1+6,0,1.15,MAT.cream,info);
+    box(x1+pad,y1+10,(x1+x2)/2-3,y1+40,.55,.68,MAT.white);box((x1+x2)/2+3,y1+10,x2-pad,y1+40,.55,.68,MAT.white);box(x1,y2-45,x2,y2-2,.55,.58,MAT.cushion)}}
+function chair(x,y,rot){const g=new THREE.Group();const seat=new THREE.Mesh(new THREE.BoxGeometry(.44,.05,.44),MAT.wood);seat.position.y=.46;g.add(seat);
+  const back=new THREE.Mesh(new THREE.BoxGeometry(.44,.42,.04),MAT.wood);back.position.set(0,.7,-.2);g.add(back);
+  [[-.19,-.19],[.19,-.19],[-.19,.19],[.19,.19]].forEach(([a,b])=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.03,.46,.03),MAT.frame);l.position.set(a,.23,b);g.add(l)});
+  g.position.set(X(x),BASE,Z(y));g.rotation.y=rot||0;g.traverse(c=>{c.castShadow=true});GROUP.add(g)}
+function stool(x,y){cyl(x,y,.19,.62,.67,MAT.wood);cyl(x,y,.02,0,.62,MAT.frame,null,8)}
+function officeChair(x,y){cyl(x,y,.26,.44,.52,MAT.black);cyl(x,y,.03,0,.44,MAT.inox,null,8);const b=box(x-18,y-3,x+18,y+3,.55,1.0,MAT.black)}
+function armchair(x,y,rot,info){const g=new THREE.Group();const parts=[[.76,.2,.76,0,.12,0],[.66,.12,.62,0,.28,.04],[.76,.5,.14,0,.47,-.31],[.12,.32,.76,-.32,.38,0],[.12,.32,.76,.32,.38,0]];
+  parts.forEach(([w,h,d,px,py,pz],i)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),MAT.chairFab);m.position.set(px,py,pz);m.castShadow=true;g.add(m);if(info){m.userData.info=info;pickables.push(m)}});
+  g.position.set(X(x),BASE,Z(y));g.rotation.y=rot||0;GROUP.add(g)}
+function plantPot(x,y,s){s=s||1;cyl(x,y,.17*s,0,.38*s,MAT.pot);const m=new THREE.Mesh(new THREE.SphereGeometry(.3*s,10,8),MAT.plant);m.position.set(X(x),BASE+.65*s,Z(y));m.scale.y=1.4;add(m)}
+function toilet(x,y,face){const w=18,d=33;let r;if(face==='s')r=[x-w,y,x+w,y+d];else if(face==='n')r=[x-w,y-d,x+w,y];else if(face==='w')r=[x-d,y-w,x,y+w];else r=[x,y-w,x+d,y+w];
+  box(r[0],r[1],r[2],r[3],0,.42,MAT.white);const t=face==='s'?[x-w,y,x+w,y+9]:face==='n'?[x-w,y-9,x+w,y]:face==='w'?[x-9,y-w,x,y+w]:[x,y-w,x+9,y+w];box(t[0],t[1],t[2],t[3],.42,.8,MAT.white)}
+function tvSet(x1,y1,x2,y2,z0,z1){return box(x1,y1,x2,y2,z0,z1,MAT.tv)}
+function pendant(x,y,z){cyl(x,y,.006,z,2.8,MAT.frame,null,6);const m=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.18,24,1,true),MAT.umbrella);m.position.set(X(x),BASE+z-.09,Z(y));GROUP.add(m)}
+
+/* ---------- appliance & finish info ---------- */
+const PED='Pedidos Electrolux';
+const ELE=[
+ {id:'cooktop',nome:'Cooktop 5 bocas a gás Home Pro espelhado',modelo:'Electrolux KE5HP · bivolt',status:'comprado',preco:'',dims:'A 13,1 × L 80 × P 45 cm',local:'Ilha · cozinha gourmet',obs:'Recorte da ilha ainda não confirmado no guia brasileiro. O detalhe da ilha prevê “fogão 75×45” e o KE5HP tem 80 cm. Prever gás e tomada.'},
+ {id:'forno',nome:'Forno elétrico de embutir 80 L Experience',modelo:'Electrolux OE8EA · 220 V',status:'comprado',preco:'',dims:'Medidas da planilha são do OE8GF: 59,6 × 59,6 × 61,3 cm',local:'Ilha · embutido embaixo do cooktop',obs:'A planilha indica o OE8GF a gás, mas o pedido é do OE8EA elétrico. Saiu da torre quente (01/12) e foi para a ilha: prever tomada 220 V na ilha e conferir no guia do OE8EA o nicho e se ele pode ficar embaixo de cooktop a gás (distância e ventilação).'},
+ {id:'micro',nome:'Micro-ondas de embutir 34 L Experience preto',modelo:'Electrolux ME3BP · 127 V',status:'comprado',preco:'',dims:'Ref. ME3BC: 38,9 × 59,5 × 39,3 cm',local:'Embutido embaixo da bancada da parede, de frente para o forno da ilha',obs:'A planilha cita o ME3BC (cinza); o comprado é o ME3BP (preto). Nicho alinhado: A 39,5 × L 60 × P mín. 45,5 cm. Saiu da torre quente (01/12): conferir no manual se ele pode ser embutido embaixo de bancada (alguns micro-ondas de embutir são só para torre) e prever tomada 127 V na bancada.'},
+ {id:'lava',nome:'Lava-louças 14 serviços inox',modelo:'Electrolux LL14X · 127 V',status:'comprado',preco:'',dims:'A 84,5 × L 59,8 × P 61 cm',local:'Sob a ilha',obs:'Prever entrada de água, esgoto, tomada 127 V e espaço frontal para abrir a porta.'},
+ {id:'geladeira',nome:'Geladeira Frost Free 585 L French Door (3 portas) com água e gelo',modelo:'Electrolux IM8IS · Inox Look · 127 V',status:'comprado',preco:'',dims:'A 190 × L 83,5 × P 76 cm',local:'Cozinha · solta, encostada no painel da lavanderia (sem armário em volta desde 01/12)',obs:'Pedido (nº omitido) (18/10/2026): (valor omitido) com desconto de (valor omitido), em parcelado no cartão. Entrega convencional em 7 dias úteis no apto 701. Prever tomada 127 V e ponto de água no nicho e conferir as folgas de abertura das portas.'},
+ {id:'cervejeira',nome:'Cervejeira Home Bar 100 L com torre de chope',modelo:'Electrolux EB10C · 127 V',status:'pendente',dims:'A 124,8 × L 49,5 × P 57,8 cm',local:'Sob a bancada da parede',obs:'Altura total de 124,8 cm não cabe sob bancada de 92 cm. Confirmar no manual a altura do corpo e se a torre fica sobre o tampo.'},
+ {id:'adega',nome:'Adega para 12 garrafas',modelo:'Midea MDRW066 · bivolt',status:'pendente',dims:'A 64 × L 25,2 × P 50 cm',local:'Sob a bancada, ao lado da cervejeira',obs:'Ventilação conforme manual.'},
+ {id:'braseiro',nome:'Churrasqueira Parrilla Cooktop Automática 585 mm',modelo:'Scheer · carvão vegetal · grelha com altura regulável',status:'pendente',dims:'Largura 58,5 cm · recorte no granito 55 cm · altura 65 cm · 68 kg',local:'Bancada da parede, ao lado da porta do terraço',obs:'Ficha Scheer: recorte de 55 cm (medida A), bancada padrão de 62 cm de profundidade ou reduzida de 53,5 cm, granito com no mínimo 2 cm. Já vem com tijolos refratários. Tem chave liga/desliga: prever tomada elétrica e as aberturas de entrada de ar no móvel. Usar só carvão vegetal.'},
+ {id:'coifa3',nome:'Coifa redonda de ilha (cilíndrica) do cooktop',modelo:'Inox · estilo Suggar cilíndrica, modelo a definir',status:'pendente',dims:'Ø ~40 cm · do teto até 70 cm acima do cooktop (medidas aproximadas)',local:'Ilha · sobre o cooktop 5 bocas',obs:'Altura recomendada de 65 a 75 cm acima do cooktop. Conferir no modelo escolhido o diâmetro, a vazão para o cooktop de 80 cm e se vai funcionar como depurador ou com duto para fora. Prever ponto elétrico no teto, sobre a ilha.'},
+ {id:'coifa2',nome:'Coifa de ilha piramidal 120 × 70 com kit de exaustão',modelo:'Opção B · tubo 3 m de 150 mm + 1 curva 90° + exaustor 150 mm',status:'pendente',dims:'L 120 × P 70 cm · altura não informada no anúncio',local:'Presa no teto, sobre a churrasqueira e o dominó',obs:'Anúncio do Mercado Livre (anúncio). A vazão do exaustor (m³/h) e a altura da coifa não aparecem no título: conferir no anúncio antes de comprar e comparar com os 2.000 m³/h da opção A. Tem 70 cm de profundidade, 10 cm a mais que a bancada da parede.'},
+ {id:'coifa',nome:'Coifa de ilha para churrasqueira',modelo:'Opção A · motor 2.000 m³/h · chaminé para fora',status:'pendente',dims:'L 100 × P 60 × A 100 cm',local:'Presa no teto, sobre a churrasqueira e o dominó',obs:'Cobre a churrasqueira (58,5 cm) e o dominó (30 cm) com folga. O duto sai para a área externa. Prever o ponto elétrico no teto, a passagem do duto no forro e na parede, e a altura de instalação sobre a grelha conforme o manual da coifa.'},
+ {id:'adega2',nome:'Adega do aparador',modelo:'Modelo a definir',status:'pendente',dims:'Nicho no aparador da cristaleira',local:'Hall 2º pav · aparador',obs:'Medir o nicho com a Revive antes de escolher o modelo e conferir a ventilação exigida.'},
+ {id:'frigobar',nome:'Frigobar 46 L inox, porta de vidro',modelo:'Suggar FB461',status:'pendente',preco:'',dims:'A 52 × L 43,5 × P 47 cm · 18 kg',local:'Escritório · sob a bancada de granito',obs:'Modelo escolhido para comprar (na Cook Eletroraro). Conferir a voltagem e deixar folga atrás e dos lados para ventilação, conforme o manual.'},
+ {id:'filtro',nome:'Filtro / purificador de água',modelo:'Modelo a definir',status:'pendente',dims:'No modelo ≈ 25 × 28 × 42 cm (medidas aproximadas)',local:'Cozinha gourmet · em cima da bancada da parede, bem no canto (ao lado do painel da lavanderia)',obs:'Prever ponto de água fria com registro e, se for elétrico (água gelada), tomada no canto da bancada. Conferir a altura até a janela/parede e o espaço para trocar o refil.'},
+ {id:'domino',nome:'Dominó a gás 1 queimador tripla chama',modelo:'Tramontina',status:'pendente',dims:'Produto 30 × 50 × 8,7 cm · recorte 28 × 48 cm',local:'Bancada da parede, 3 cm ao lado da churrasqueira',obs:'Ficha Tramontina: recorte de 28 × 48 cm; o desenho do nicho mostra 15 cm de pedra de cada lado do recorte e 5,7 cm na frente e atrás. Prever ponto de gás.'}
+];
+const eleById={};ELE.forEach(e=>{e.meshes=[];eleById[e.id]=e});
+function eInfo(id){return {type:'ele',id}}
+function fInfo(k,room){return {type:'fin',k,room}}
+
+/* ================= FLOOR 1 (sheet 01/02, offset to align the stair) ================= */
+GROUP=floors[1];BASE=0;DX=10;DY=20;
+slab([[290,665],[376,665],[376,517],[660,517],[660,385],[1112,385],[1112,268],[1552,268],[1552,485],[1625,485],[1625,860],[1470,860],[1470,1025],[290,1025]],0,MAT.armani,null,.15);
+// piso: Porcelanato Acetinado Armani Acqua na casa toda; madeira só nos quartos (suíte + closet, Quarto 1, Quarto 2)
+rect(290,661,668,1025,.004,MAT.floor1);rect(668,763,1005,1025,.004,MAT.floor1);rect(660,385,1005,661,.004,MAT.floor1);
+slab([[1135,650],[1215,650],[1255,690],[1410,690],[1410,860],[1470,860],[1470,1025],[1135,1025]],.004,MAT.floor1,null,.012);
+const E=.16;
+wall(645,385,1112,385,{t:E,ops:[{s:110,e:300,k:'w',sill:1.0,head:2.2}]});
+wall(1112,385,1112,268,{t:E});wall(1105,268,1559,268,{t:E});wall(1552,268,1552,485,{t:E});
+wall(1410,485,1632,485,{t:E,ops:[{s:55,e:140,k:'d'}]});
+wall(1625,485,1625,860,{t:E}); // escritório: sem janela na ponta, só a da parede da frente
+wall(1632,860,1470,860,{t:E,ops:[{s:25,e:140,k:'w'}]});
+wall(1470,860,1470,1032,{t:E});
+wall(1477,1025,283,1025,{t:E,ops:[{s:72,e:187,k:'w'},{s:397,e:447,k:'w',sill:1.5,head:2.0},{s:565,e:715,k:'w'}]});
+wall(290,1025,290,658,{t:E,ops:[{s:70,e:290,k:'w',sill:.5,head:2.3}]});
+wall(283,665,383,665,{t:E});wall(376,665,376,510,{t:E,ops:[{s:55,e:115,k:'w',sill:1.5,head:2.0,}]});
+wall(369,517,667,517,{t:E});wall(660,378,660,661,{t:E});
+wall(376,661,668,661,{mat:MAT.wallBath,ops:[{s:212,e:282,k:'d'}]});
+wall(660,661,1005,661,{ops:[{s:240,e:320,k:'d'}]});
+wall(1005,385,1005,661);
+wall(668,661,668,1025,{ops:[{s:10,e:90,k:'d'},{s:210,e:310,k:'d'}]});
+wall(668,763,1135,763,{ops:[{s:217,e:332,k:'o',},{s:352,e:422,k:'d'}],head:2.6});
+wall(1005,763,1005,1025,{mat:MAT.wallBath});
+wall(1135,650,1135,1025,{ops:[{s:18,e:95,k:'d'}]});
+wall(1135,650,1215,650);wall(1215,650,1255,690);wall(1255,690,1410,690);
+wall(1410,690,1410,860);wall(1470,860,1410,860); // escritório aberto para o hall: sem parede entre hall e escritório
+// bathroom wall cladding (inner)
+box(380,521,656,525,0,2.8,MAT.wallBath);box(1009,767,1013,1021,0,2.8,MAT.wallBath);box(1127,767,1131,1021,0,2.8,MAT.wallBath);
+
+// Quarto suíte (casal)
+bed(385,835,537,1018,'s',{type:'room',t:'Cama de casal',s:'Quarto suíte'});
+// Díptico de folhas acima da cama (as duas telas se completam): fundo creme, ondas bege, folhas verdes com toques mostarda
+{const qa={type:'room',t:'Quadros acima da cama (díptico)',s:'Quarto suíte · duas telas que se completam (folhas verdes e mostarda sobre ondas bege), “Breathe” e “Beautiful things take time”. Tamanho aproximado de cada uma: 60 × 80 cm'};
+ function tela(lado){return cv(300,400,(g,w,h)=>{g.fillStyle='#f1ede2';g.fillRect(0,0,w,h);
+   g.strokeStyle='#d9d1c1';g.lineWidth=34;g.lineCap='round';const o=lado?-300:0;
+   g.beginPath();g.moveTo(o+0,60);g.bezierCurveTo(o+120,0,o+200,170,o+330,90);g.bezierCurveTo(o+430,30,o+520,130,o+600,60);g.stroke();
+   g.beginPath();g.moveTo(o+0,250);g.bezierCurveTo(o+140,150,o+220,330,o+360,260);g.bezierCurveTo(o+460,210,o+530,300,o+600,240);g.stroke();
+   const leaf=(cx,cy,rx,ry,rot,c)=>{g.save();g.translate(cx-300*lado,cy);g.rotate(rot);g.fillStyle=c;g.beginPath();g.ellipse(0,0,rx,ry,0,0,7);g.fill();g.restore()};
+   const L=(cx,cy,rx,ry,rot)=>{leaf(cx,cy,rx,ry,rot,'#d9a63a');leaf(cx+4,cy+6,rx*.93,ry*.8,rot,'#6f8a78');leaf(cx+10,cy+10,rx*.6,ry*.5,rot,'#8fbf9c');leaf(cx-6,cy+2,rx*.5,ry*.45,rot,'#5d7d6c')};
+   L(190,255,190,52,-.08);L(330,170,62,140,.35);L(445,245,70,150,-.15);
+   g.strokeStyle='#8a6a2e';g.lineWidth=3;g.beginPath();g.moveTo(o+20,262);g.quadraticCurveTo(o+260,255,o+370,300);g.lineTo(o+430,360);g.stroke();
+   g.fillStyle='#3a3530';g.font='16px sans-serif';if(!lado)g.fillText('B R E A T H E',40,350);else{g.fillStyle='#9a7a3a';g.fillText('BEAUTIFUL',150,70);g.fillText('THINGS TAKE',165,92);g.fillText('TIME',200,114)}})}
+ [[1,404,461],[0,461,518]].forEach(([lado,x1,x2])=>{const t=tex(tela(lado));const m=new THREE.Mesh(new THREE.BoxGeometry((x2-x1-1)*S,.8,.035),[MAT.fabric,MAT.fabric,MAT.fabric,MAT.fabric,M({map:t,roughness:.9}),MAT.fabric]);
+   m.rotation.y=Math.PI;m.position.set(X((x1+x2)/2),BASE+1.72,Z(1015.6));m.castShadow=true;m.userData.info=qa;pickables.push(m);GROUP.add(m)})}
+box(340,978,380,1018,0,.5,MAT.neutral);box(542,978,584,1018,0,.5,MAT.neutral);
+box(398,800,525,828,0,.45,MAT.fabric);
+box(298,668,610,672,0,2.8,FIN.linho.mat,fInfo('linho','Quarto suíte · painel da parede'),'linho');
+cab(330,672,560,712,.12,.58,'areia',fInfo('areia','Quarto suíte · móvel baixo com gavetas'),'s',3,{rows:[.35]});
+cyl(560,692,.2,.12,.58,FIN.areia.mat,fInfo('areia','Quarto suíte · móvel baixo com gavetas'));
+box(560,672,580,712,.12,.58,FIN.areia.mat);
+tvSet(395,672,525,675,1.0,1.75);
+cab(333,712,557,715,.14,.56,'palha',fInfo('palha','Quarto suíte · frentes das gavetas do rack'),'s',3);
+box(655,755,661,1022,0,2.8,FIN.linho.mat,fInfo('linho','Quarto suíte · painel com porta de correr embutida (closet)'),'linho');
+box(653,871,655,873,.02,2.6,MAT.seam);box(653,969,655,971,.02,2.6,MAT.seam);box(652,880,653,960,1.0,1.02,MAT.gold);
+// Banho suíte
+box(476,528,478,657,0,2.0,MAT.glass);
+toilet(514,525,'s');
+cab(552,525,652,578,.12,.85,'oliva',fInfo('oliva','Banho suíte · gabinete'),'s',2,{rows:[.5]});
+box(550,523,654,582,.85,.88,MAT.white);box(580,535,625,565,.88,.98,MAT.white);
+cab(560,525,646,540,1.15,1.95,MAT.white,null,'s',2);
+cyl(430,590,.02,0,2.1,MAT.inox,null,8);
+// Quarto 2
+bed(753,395,888,572,'n',{type:'room',t:'Cama',s:'Quarto 2'});
+box(712,395,750,432,0,.5,MAT.neutral);box(892,395,930,432,0,.5,MAT.neutral);
+box(668,450,710,560,.73,.76,MAT.neutral);officeChair(725,505);
+cab(950,392,1000,655,0,2.6,MAT.cream,{type:'room',t:'Armário do Quarto 2',s:'Quarto 2 · não aparece nos contratos contrato da marcenaria e contrato da marcenaria. Medidas e acabamento a confirmar'},'w',5);
+// Closet
+cab(675,768,880,830,0,2.6,MAT.white,{type:'room',t:'Roupeiros abertos e torre',s:'Closet · MDF Branco TX (contrato contrato da marcenaria)'},'s',6);
+cab(675,962,1000,1020,0,2.6,MAT.white,{type:'room',t:'Roupeiros abertos e torre',s:'Closet · MDF Branco TX (contrato contrato da marcenaria)'},'n',8);
+box(955,845,1000,955,.75,.78,MAT.glass);cab(955,845,1000,955,.55,.75,MAT.wood,{type:'room',t:'Penteadeira',s:'Closet · frentes em Freijó Imperial no contrato contrato da marcenaria; painel lateral com espelho'},'w',2);box(998,845,1001,955,.8,1.9,MAT.glass);
+// Circulação / rouparia
+cab(885,767,1000,808,0,2.6,'fresno',fInfo('fresno','Circulação · armário (rouparia)'),'n',2);
+box(890,763,893,767,0,2.6,FIN.fresno.mat);box(992,763,995,767,0,2.6,FIN.fresno.mat);
+// Banho social
+cab(1080,790,1128,870,.12,.85,'ardosia',fInfo('ardosia','Banho social · gabinete'),'w',2,{rows:[.5]});
+box(1076,786,1131,874,.85,.88,MAT.white);box(1090,808,1118,852,.88,.98,MAT.white);
+cab(1113,795,1128,865,1.15,1.95,MAT.white,null,'w',2);
+toilet(1131,900,'w');box(1010,935,1130,937,0,2.0,MAT.glass);
+// Quarto 1
+bed(1150,830,1300,1018,'s',{type:'room',t:'Cama de casal',s:'Quarto 1'});
+box(1305,978,1345,1018,0,.5,MAT.neutral);
+cab(1410,865,1464,1020,0,2.6,'linho',fInfo('linho','Quarto 1 · guarda-roupa'),'w',2);
+box(1407,941,1409,944,.05,2.55,MAT.gold);
+box(1335,700,1405,815,.73,.76,MAT.neutral);officeChair(1320,760);
+// Escritório (home office)
+box(1418,492,1620,545,.73,.77,FIN.fresno.mat,fInfo('fresno','Escritório · tampo da bancada'),'fresno');
+box(1565,545,1620,800,.73,.77,FIN.fresno.mat,fInfo('fresno','Escritório · tampo da bancada'),'fresno');
+box(1418,492,1620,496,.77,1.45,FIN.fresno.mat,fInfo('fresno','Escritório · painel'),'fresno');
+box(1615,496,1619,800,.77,1.45,FIN.fresno.mat,fInfo('fresno','Escritório · painel'),'fresno');
+cab(1418,496,1478,545,.08,.73,'areia',fInfo('areia','Escritório · gaveteiro'),'s',1,{rows:[.3,.52]});
+cab(1565,700,1615,800,.08,.73,'areia',fInfo('areia','Escritório · armário baixo'),'w',2);
+[1.62,1.98].forEach(hh=>{box(1592,555,1619,790,hh,hh+.03,FIN.fresno.mat,fInfo('fresno','Escritório · prateleiras suspensas (armários de parede retirados)'),'fresno');
+  box(1430,496,1556,522,hh+.08,hh+.11,FIN.fresno.mat,fInfo('fresno','Escritório · prateleiras suspensas (armários de parede retirados)'),'fresno')});
+box(1418,808,1560,856,.9,.93,MAT.granite,{type:'room',t:'Bancada de granito',s:'Escritório'});
+// Frigobar Suggar FB461 46 L inox: L 43,5 × P 47 × A 52 cm, porta de vidro com moldura inox
+box(1512,811,1553,856,.02,.54,MAT.black,eInfo('frigobar'));box(1512,809,1553,811,.03,.535,MAT.inox,eInfo('frigobar'));box(1516,808.4,1549,809,.07,.5,MAT.blackGlass,eInfo('frigobar'));
+[[1514,853],[1551,853],[1514,813],[1551,813]].forEach(([a,b])=>cyl(a,b,.012,0,.02,MAT.black,null,8));
+tvSet(1495,497,1545,500,.95,1.3);tvSet(1615,620,1618,690,.95,1.3);
+officeChair(1520,580);officeChair(1530,700);
+// Hall íntimo: sala de leitura + oratório
+const leit={type:'room',t:'Poltrona de leitura',s:'Hall íntimo · sala de leitura (2 poltronas)'};
+box(1040,445,1240,610,0,.01,MAT.rug);
+armchair(1075,525,Math.PI/2,leit);armchair(1205,525,-Math.PI/2,leit);
+cyl(1140,585,.22,.5,.53,MAT.wood,{type:'room',t:'Mesa lateral',s:'Hall íntimo · sala de leitura'});cyl(1140,585,.025,0,.5,MAT.frame,null,8);
+cyl(1140,462,.15,0,.03,MAT.frame);cyl(1140,462,.012,0,1.5,MAT.frame,null,8);{const sh=new THREE.Mesh(new THREE.CylinderGeometry(.14,.2,.26,20,1,true),MAT.umbrella);sh.position.set(X(1140),BASE+1.55,Z(462));GROUP.add(sh)}
+plantPot(1030,460,.8);
+const ora={type:'room',t:'Oratório',s:'Hall íntimo · parede entre o hall e o Quarto 1. Acabamento e medidas não constam nos contratos'};
+box(1295,661,1371,683,.95,1.9,MAT.wood,ora);box(1303,659,1363,667,1.03,1.82,MAT.glow,ora);box(1295,661,1371,683,.93,.95,MAT.wood,ora);
+// Stairs (16 risers to the upper floor)
+const R=F2/16;
+for(let i=1;i<=9;i++){const xa=1440-(i-1)*25.5,xb=1440-i*25.5;box(xb,275,xa,368,0,i*R,MAT.step)}
+for(let k=10;k<=16;k++){const ya=275+(k-10)*25.7;box(1125,ya,1215,ya+25.7,0,k*R,MAT.step)}
+// armário de fechamento sob a escada (Fresno · contrato da marcenaria)
+const escInfo=fInfo('fresno','Hall íntimo · armário de fechamento sob a escada');
+for(let i=1;i<=9;i++){const xa=1440-(i-1)*25.5,xb=1440-i*25.5;box(xb,368,xa,375,0,i*R-.04,FIN.fresno.mat,escInfo,'fresno');if(i%3===0)box(xb-.5,375,xb+.5,376,.05,i*R-.08,MAT.seam)}
+
+/* ================= FLOOR 2 (sheet 02/02) ================= */
+GROUP=floors[2];BASE=F2;DX=0;DY=0;
+slab([[662,397],[1125,397],[1125,290],[1560,290],[1560,497],[1621,497],[1621,871],[1468,871],[1468,1048],[662,1048]],0,MAT.armani,
+  [[[1130,295],[1455,295],[1455,404],[1220,404],[1220,480],[1130,480]]],.2);
+slab([[316,672],[390,672],[390,535],[662,535],[662,1060],[316,1060]],-.03,MAT.terr,null,.2);
+// medidas reais (planta cotada 2º pav, 1 px = 1,05 cm): face interna da parede da TV a 404
+wall(626,397,1125,397,{t:E});
+wall(1125,411,1125,283,{t:E});wall(1118,290,1567,290,{t:E});wall(1560,283,1560,497,{t:E,ops:[{s:127,e:207,k:'d'}]});wall(1553,497,1628,497,{t:E});
+wall(1621,490,1621,878,{t:E,ops:[{s:150,e:373,k:'w',sill:1.25,head:2.1}]}); // lavanderia: vidro fixo incolor temperado 2,34 × 0,85 (01/12, no lugar dos armários suspensos), alto alinhado com a janela ao lado (2,10 m)
+wall(1628,871,1461,871,{t:E,ops:[{s:46,e:126,k:'w',sill:1.1,head:2.1}]});wall(1468,864,1468,1055,{t:E});
+wall(1475,1048,662,1048,{t:E,ops:[{s:13,e:788,k:'w',sill:1.12,head:2.45}]});
+wall(662,1055,662,397,{t:E,ops:[{s:15,e:345,k:'g'},{s:508,e:640,k:'g'}]}); // porta de vidro do terraço (tamanho original) · parede com arandela (no lugar da janela ao lado da piscina) · janela ao lado da parede da TV
+{const ar={type:'room',t:'Arandela',s:'Parede entre a porta de vidro do terraço e a janela ao lado da TV, no lugar da janela que ficava ao lado da piscina · modelo a definir'};
+ box(670,619,673,639,1.72,1.92,MAT.frame,ar);box(673,622,675,636,1.74,1.9,MAT.glow,ar)}
+// lavabo + lavanderia
+wall(1440,505,1560,505);wall(1440,505,1440,632,{ops:[{s:20,e:100,k:'d'}]});
+wall(1440,632,1621,632,{ops:[{s:80,e:130,k:'w',sill:1.5,head:2.0}]});wall(1135,675,1450,675,{ops:[{s:49,e:121,k:'o'}],head:2.17}); // parede cozinha × hall: vai até a passagem para a sala; vão da antiga porta: passagem aberta para o hall desde 01/12 (acima de 2,17 m é parede)
+wall(1450,632,1450,682); // 01/12: só o trecho junto ao lavabo continua de alvenaria; daqui até a parede da janela a divisão cozinha × lavanderia é de marcenaria (ver "Divisória de marcenaria")
+box(1444,509,1617,513,0,2.8,MAT.rock);
+/* parede da TV em travertino anticato (01/12): pastilhas 10 × 10 cm de cantos arredondados, revestindo a própria parede até 2,30 m,
+   em L: parede da TV e, virando o canto, a parede ao lado da subida da escada. É revestimento de parede: abaixa junto no modo "Baixas" */
+{const TRAV_T=0.84; // a textura tem 8 × 8 pastilhas de 10,5 cm (pastilha + rejunte)
+ const travC=cv(512,512,(g,w,h)=>{const r=rnd(91),n=8,s=w/n;g.fillStyle='#bfb29a';g.fillRect(0,0,w,h);
+   for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=i*s+2,y=j*s+2,q=s-4,rr=9,t=r();
+     g.fillStyle=`hsl(${36+t*6},${30+r()*10}%,${74+t*8}%)`;g.beginPath();g.moveTo(x+rr,y);g.arcTo(x+q,y,x+q,y+q,rr);g.arcTo(x+q,y+q,x,y+q,rr);g.arcTo(x,y+q,x,y,rr);g.arcTo(x,y,x+q,y,rr);g.closePath();g.fill();
+     g.save();g.clip();for(let k=0;k<4;k++){g.globalAlpha=.08+r()*.1;g.fillStyle=r()>.5?'#a89272':'#f1e7d4';g.fillRect(x,y+r()*q,q,1+r()*3)} // veios horizontais do travertino
+     for(let k=0;k<7;k++){g.globalAlpha=.25+r()*.3;g.fillStyle='#8f7a5c';g.beginPath();g.ellipse(x+r()*q,y+r()*q,.8+r()*2.6,.6+r()*1.2,0,0,7);g.fill()} // poros
+     g.restore();g.globalAlpha=1}});
+ const trav={type:'room',t:'Parede em travertino anticato',s:'Sala 2º pav · pastilhas de travertino anticato 10 × 10 cm com cantos arredondados, direto na parede, em L: parede da TV (5,00 × 2,30 m) virando para a parede ao lado da subida da escada. No modelo a parede da TV mede ≈ 4,70 m; a medida real é 5,00 m'};
+ const peca=(x1,y1,x2,y2)=>{const L=Math.max(Math.abs(x2-x1),Math.abs(y2-y1))*S,m=box(x1,y1,x2,y2,0,2.3,M({map:tex(travC,[L/TRAV_T,2.3/TRAV_T]),roughness:.85}),trav);
+   wallsLow.push({m,z0:0,z1:2.3,base:BASE})};
+ peca(669.6,404.6,1117.4,406.6);   // parede da TV (face da sala)
+ peca(1115.4,406.6,1117.4,413);    // quina da parede da escada
+ peca(1115.4,411,1134.6,413);      // ponta da parede
+ peca(1132.6,297.6,1134.6,411)}    // parede ao lado da subida da escada
+// terrace parapets
+const P={t:.15,h:1.05};
+wall(316,672,316,1067,P);wall(309,1060,669,1060,P);wall(309,672,397,672,P);wall(390,679,390,528,P);wall(383,535,633,535,P);wall(633,542,633,397,P); // 01/12: a parede alta em frente à janela da sala saiu; fica só o guarda-corpo do terraço (1,05 m)
+// guard glass around stair void
+box(1220,402,1455,405,0,1.05,MAT.glass);box(1453,292,1456,404,0,1.05,MAT.glass);box(1219,404,1222,480,0,1.05,MAT.glass);
+
+// Hall 2º pav: porta, armário fechado com marcenaria, cristaleira + aparador com adega
+box(1557,412,1563,488,0,2.1,MAT.wood,{type:'room',t:'Porta 82 × 210',s:'Hall 2º pav · posição conforme planta de layout'});
+// grupos atual/proposta e "antes/agora" (definidos aqui porque a sapateira do hall já usa)
+const atualG=new THREE.Group(),propG=new THREE.Group();floors[2].add(atualG,propG);
+const antesC=new THREE.Group(),antesA=new THREE.Group(),antesP=new THREE.Group(),depoisC=new THREE.Group(),depoisA=new THREE.Group(),depoisP=new THREE.Group();floors[2].add(antesC,depoisC);atualG.add(antesA,depoisA);propG.add(antesP,depoisP);
+// Sapateira com banco ao lado da porta (no lugar do armário gigante), em Carvalho Hannover — estilo da referência: banco estofado à esquerda, armário com porta em palha à direita, base com pés palito
+GROUP=antesC; // 01/12: sapateira antiga (banco + armário alto com pés palito) só aparece em "Como era antes"
+{const HV=FIN.madeira.mat,sp={type:'fin',k:'madeira',room:'Hall 2º pav · sapateira com banco ao lado da porta (no lugar do armário gigante). Medidas aproximadas: L ≈ 98 × P ≈ 42 × A ≈ 89 cm'};
+ const est={type:'room',t:'Assento e encosto estofados',s:'Hall 2º pav · sapateira com banco, tecido claro (a definir)'};
+ [[1466,302],[1547,302],[1466,330],[1547,330]].forEach(([a,b])=>box(a-2,b-2,a+2,b+2,0,.22,HV,sp,'madeira'));
+ box(1460,296,1553,338,.22,.26,HV,sp,'madeira');
+ box(1460,296,1463,336,.26,.84,HV,sp,'madeira');box(1460,293,1505,297,.26,.84,HV,sp,'madeira');
+ box(1463,297,1505,336,.42,.45,HV,sp,'madeira');
+ box(1464,299,1504,335,.45,.52,MAT.fabric,est);box(1466,297,1502,301,.6,.78,MAT.fabric,est);
+ box(1470,310,1480,330,.26,.34,M({color:'#a8322c',roughness:.4}));box(1486,310,1496,330,.26,.34,M({color:'#b9764a',roughness:.4}));
+ box(1505,293,1553,334,.26,.86,HV,sp,'madeira');box(1503,291,1555,338,.86,.89,HV,sp,'madeira');
+ box(1508,334,1550,336,.29,.83,HV,sp,'madeira');box(1512,336,1546,337,.33,.79,FIN.palha.mat,fInfo('palha','Hall 2º pav · porta da sapateira em palha'),'palha');
+ box(1512,337,1514,338,.74,.77,MAT.gold)}
+/* 01/12: sapateira-banco da referência: corpo baixo de madeira com as pontas arredondadas, rodapé recuado também arredondado,
+   2 portas de palha com moldura de madeira e puxador redondo, almofada estofada clara por cima com cantos arredondados */
+GROUP=depoisC;
+{const HV=FIN.madeira.mat,sp={type:'fin',k:'madeira',room:'Hall 2º pav · sapateira-banco ao lado da porta, pontas arredondadas e 2 portas em palha (referência enviada em 01/12). Medidas aproximadas: L ≈ 98 × P ≈ 45 × A ≈ 55 cm com a almofada'};
+ const est={type:'room',t:'Almofada do banco',s:'Hall 2º pav · almofada estofada da sapateira-banco, tecido claro tipo linho (a definir), cantos arredondados'};
+ const pp=fInfo('palha','Hall 2º pav · portas da sapateira-banco em palha, com moldura de madeira');
+ rbox(1464,297,1549,334,0,.07,HV,sp,'madeira',16);                    // rodapé recuado
+ rbox(1460,293,1553,338,.07,.47,HV,sp,'madeira',22);                   // corpo com as pontas arredondadas
+ rbox(1462,295,1551,336,.47,.55,M({color:'#e6dccb',roughness:.95}),est,null,20); // almofada
+ box(1494,337.5,1532,338,.1,.44,MAT.seam);                              // vão das portas
+ [[1495,1513],[1514,1532]].forEach(([a,b])=>{box(a,338,b,339.4,.11,.43,HV,pp,'madeira');box(a+2.4,339.4,b-2.4,339.8,.14,.4,FIN.palha.mat,pp,'palha');
+   cyl((a+b)/2,340.4,.008,.385,.405,MAT.gold,null,10)});
+ box(1500,308,1510,330,.12,.2,M({color:'#a8322c',roughness:.4}));box(1518,308,1528,330,.12,.2,M({color:'#b9764a',roughness:.4}))}
+/* 01/12: espelho orgânico sobre a sapateira-banco: 70 × 170 cm, parte de cima redonda (meia-lua) e de baixo reta, moldura dourada fina */
+{const em={type:'room',t:'Espelho orgânico',s:'Hall 2º pav · sobre a sapateira-banco: 70 × 170 cm, parte de cima arredondada e de baixo reta, borda dourada. Base a ≈ 65 cm do chão (15 cm acima da almofada) e topo a ≈ 2,35 m'};
+ const arco=(sh,w,h,o)=>{const r=w/2;sh.moveTo(o,o);sh.lineTo(o+w,o);sh.lineTo(o+w,o+h-r);sh.absarc(o+r,o+h-r,r,0,Math.PI,false);sh.lineTo(o,o);return sh};
+ const W=.70,H=1.70,F=.025,z0=.65,cx=1506.5,x0=X(cx)-W/2,yf=Z(297.8);
+ const mol=arco(new THREE.Shape(),W+2*F,H+2*F,-F);mol.holes.push(arco(new THREE.Path(),W,H,0));
+ const g1=new THREE.ExtrudeGeometry(mol,{depth:.03,bevelEnabled:false,curveSegments:32});const m1=new THREE.Mesh(g1,MAT.gold);m1.position.set(x0,BASE+z0,yf);add(m1,em);
+ const g2=new THREE.ShapeGeometry(arco(new THREE.Shape(),W,H,0),32);const m2=new THREE.Mesh(g2,MAT.mirror);m2.position.set(x0,BASE+z0,yf+.012);add(m2,em)}
+GROUP=floors[2];
+// Parede do hall atrás da cozinha (do lavabo para a passagem): cristaleira (ao lado da porta do lavabo) · aparador da largura da adega · costas da torre quente com espelho · armário lateral em Fresno (porta virada para a passagem)
+// "Como era antes" (01/12): torre quente e portas espelhadas do hall só aparecem nesse modo; forno e micro novos só no modo "Agora"
+GROUP=atualG; // ---- versão atual (contrato/prints): Fresno Douro + Titânio Trama
+DY=47; // móveis do hall encostados na parede real da cozinha
+const cri=fInfo('titanio','Hall 2º pav · torre cristaleira, ao lado da porta do lavabo (vidro 8 mm, porta de alumínio e vidro)');
+box(1378,615,1436,620,0,2.5,FIN.titanio.mat,cri,'titanio');box(1378,582,1382,620,0,2.5,FIN.titanio.mat,cri,'titanio');
+box(1378,582,1436,620,2.46,2.5,FIN.titanio.mat,cri,'titanio');box(1378,582,1436,620,0,.08,FIN.titanio.mat,cri,'titanio');
+box(1433,582,1436,615,.08,2.46,MAT.glass);box(1382,580,1433,582,.08,2.46,MAT.glass);
+[.5,.95,1.4,1.85].forEach(hh=>box(1382,584,1433,615,hh,hh+.012,MAT.glass));
+{const led=new THREE.MeshStandardMaterial({color:'#ffe1a8',emissive:'#ffb85c',emissiveIntensity:1.6});box(1383,586,1432,614,.08,.092,led);box(1383,586,1432,614,2.448,2.46,led)}
+box(1382,579,1384,581,.1,2.44,MAT.frame);box(1431,579,1433,581,.1,2.44,MAT.frame);
+[[1395,600,.512],[1415,600,.512],[1400,600,.962],[1420,600,1.412]].forEach(([a,b,z])=>cyl(a,b,.035,z,z+.18,MAT.glass,null,10));
+/* aparador do hall (projeto da marcenaria): da cristaleira até a torre quente; colmeia de vinhos ao lado da cristaleira e adega (solta, embaixo do tampo) ao lado da torre */
+const GARRAFA=M({color:'#2c3b26',roughness:.25,metalness:.1});
+const PAPEL=M({map:tex(speckC('#c9c8c4',['#b3b2ae','#dddcd8','#a5a49f'],71,9000),[2,2]),roughness:.95});
+function aparadorHall(mat,info,fk){
+  /* 01/12: bar da casa — nicho embutido de cima para baixo: o tampo tem um recorte sobre a colmeia e, por baixo dele, uma caixa
+     que desce até a fiada de cima da colmeia (que saiu). As garrafas ficam em pé dentro da caixa, aparecendo do meio para cima acima do tampo */
+  box(1258,588,1324,621,.85,.88,mat,info,fk);box(1373,588,1376,621,.85,.88,mat,info,fk);                 // tampo, com o recorte do nicho
+  box(1324,588,1373,591,.85,.88,mat,info,fk);box(1324,616,1373,621,.85,.88,mat,info,fk);
+  box(1324,588,1326,621,.85,.88,mat,info,fk);box(1371,588,1373,621,.85,.88,mat,info,fk);
+  box(1373,588,1376,621,0,.85,mat,info,fk);
+  box(1321,588,1324,621,0,.85,mat,info,fk);box(1324,618,1373,621,0,.85,mat,info,fk);box(1324,588,1373,621,0,.04,mat,info,fk);
+  const col={type:'room',t:'Colmeia de vinhos',s:'Hall 2º pav · 3 × 4 nichos para garrafas deitadas, ao lado da cristaleira (projeto da marcenaria; a fiada de cima deu lugar ao nicho do bar em 01/12). Acabamento igual ao do aparador'};
+  const nx=3,nz=5,w=(1373-1324)/nx,h=(.85-.04)/nz,zb=.04+4*h; // zb: fundo do nicho do bar (onde era a fiada de cima)
+  for(let i=1;i<nx;i++)box(1324+i*w-.6,589,1324+i*w+.6,618,.04,zb,mat,col,fk);
+  for(let j=1;j<nz;j++)box(1324,589,1373,618,.04+j*h-.006,.04+j*h+.006,mat,col,fk);
+  [[0,0],[1,0],[2,1],[0,2],[1,2],[2,3]].forEach(([i,j])=>{
+    const g=new THREE.Mesh(new THREE.CylinderGeometry(.036,.036,.28,12),GARRAFA);g.rotation.x=Math.PI/2;
+    g.position.set(X(1324+(i+.5)*w),BASE+.04+j*h+.045,Z(604));GROUP.add(g)});
+  const bar={type:'room',t:'Nicho do bar (embutido no tampo)',s:'Hall 2º pav · bar da casa no aparador, ao lado da cristaleira: caixa embutida de cima para baixo no tampo, sobre a colmeia (≈ 47 × 26 cm de boca, ≈ 19 cm de fundo, no lugar da fiada de cima). As garrafas ficam em pé dentro dela, aparecendo do meio para cima. Fita de LED quente (2000, conforme pedido) por dentro, logo abaixo do tampo. Prever ponto elétrico e driver do LED'};
+  box(1324,588,1373,591,zb,.85,mat,bar,fk);box(1324,616,1373,618,zb,.85,mat,bar,fk);                          // frente e fundo da caixa
+  box(1324,591,1326,616,zb,.85,mat,bar,fk);box(1371,591,1373,616,zb,.85,mat,bar,fk);                          // laterais da caixa
+  const ledB=new THREE.MeshStandardMaterial({color:'#ffd08a',emissive:'#ffa040',emissiveIntensity:2});
+  box(1327,591,1370,591.8,.828,.842,ledB,bar);box(1327,615.2,1370,616,.828,.842,ledB,bar);
+  {const L=new THREE.PointLight('#ffb35c',.45,.9,2);L.position.set(X(1348.5),BASE+.8,Z(603.5));GROUP.add(L)}
+  const vid=[M({color:'#8a4a12',roughness:.15,metalness:.1,transparent:true,opacity:.85}),M({color:'#dfe9e6',roughness:.1,transparent:true,opacity:.6}),M({color:'#24401f',roughness:.2}),M({color:'#5a1a24',roughness:.2}),M({color:'#c98a2a',roughness:.15,transparent:true,opacity:.85})],tampa=M({color:'#1d1b19',roughness:.5});
+  [[1330,598,.04,.2],[1337,608,.036,.22],[1344,598,.043,.19],[1351,608,.035,.23],[1358,598,.04,.2],[1365,608,.037,.21]].forEach(([x,y,rr,hh],k)=>{
+    const z=zb+.006;cyl(x,y,rr,z,z+hh,vid[k%5],bar,14);cyl(x,y,.012,z+hh,z+hh+.07,vid[k%5],bar,10);cyl(x,y,.014,z+hh+.07,z+hh+.09,tampa,bar,10)});
+  // papel de parede texturizado acima do aparador e quadro de vinhos
+  const pap={type:'room',t:'Papel de parede',s:'Hall 2º pav · papel de parede texturizado cinza claro acima do aparador (projeto da marcenaria; modelo a definir)'};
+  box(1258,620.6,1376,621.6,.88,2.5,PAPEL,pap);
+  const qd={type:'room',t:'Quadro de vinhos (porta-rolhas)',s:'Hall 2º pav · acima do aparador, como no projeto da marcenaria'};
+  box(1298,619.4,1324,620.6,1.3,1.88,MAT.frame,qd);box(1300,619,1322,619.4,1.33,1.85,M({color:'#3a3633',roughness:.8}),qd);box(1301,618.8,1321,619.1,1.36,1.55,M({color:'#c9a274',roughness:.9}),qd)}
+const apa=fInfo('titanio','Hall 2º pav · aparador da cristaleira até a passagem para a cozinha: colmeia de vinhos ao lado da cristaleira e adega ao lado da passagem');
+aparadorHall(FIN.titanio.mat,apa,'titanio');
+GROUP=floors[2];
+box(1263,592,1317,620,.02,.82,MAT.black,eInfo('adega2'));box(1265,590.5,1315,592,.05,.79,MAT.inox,eInfo('adega2'));box(1268,590,1312,590.6,.09,.75,MAT.blackGlass,eInfo('adega2'));
+// Projeto da marcenaria (foto do hall): ao lado do aparador, bloco alto com 2 portas espelhadas de mesma largura (armário lateral + costas da torre quente), com acabamento de madeira nas bordas
+const esp={type:'room',t:'Portas espelhadas do hall',s:'Hall 2º pav · bloco alto ao lado do aparador com 2 portas espelhadas de mesma largura: a da esquerda (lado do aparador) cobre as costas da torre quente e a da direita é a porta do armário lateral, abrindo para o hall (projeto da marcenaria). Medidas a confirmar'};
+GROUP=antesC;box(1135,572,1256,575,.02,2.4,MAT.mirror,esp);box(1195,571.5,1196,572,.02,2.4,MAT.seam);
+box(1133,570.5,1135,621,0,2.42,FIN.madeira.mat,null,'madeira');box(1256,570.5,1258,621,0,2.42,FIN.madeira.mat,null,'madeira');box(1135,570.5,1256,575,2.4,2.42,FIN.madeira.mat,null,'madeira');
+box(1137,571,1139,571.5,1.0,1.4,MAT.inox);box(1252,571,1254,571.5,1.0,1.4,MAT.inox);
+const armLat=fInfo('fresno','Hall 2º pav · armário lateral com prateleiras; a porta (espelhada) abre para o hall, conforme o projeto da marcenaria');
+GROUP=antesA;box(1135,575,1182,621,0,2.4,FIN.fresno.mat,armLat,'fresno');GROUP=atualG;
+DY=-7; // parede da TV real
+// 01/12: rack e prateleira com os cantos arredondados
+rbox(700,418,1060,458,.18,.55,FIN.fresno.mat,fInfo('fresno','Sala · rack suspenso com os cantos arredondados'),'fresno',14);
+rbox(700,414,1060,438,1.72,1.76,FIN.fresno.mat,fInfo('fresno','Sala · prateleira sobre a TV, do mesmo comprimento do rack (≈ 3,80 × 0,25 m), com os cantos arredondados'),'fresno',6);
+GROUP=floors[2];
+
+// Sala 2º pav (DY=-7: parede da TV real)
+// painel atrás da TV saiu (01/12): a TV fica direto na parede de travertino
+// 01/12: TV baixada para a altura padrão (centro da tela ≈ 1,09 m do chão, 13 cm acima do rack)
+tvSet(812,414,948,417,.68,1.5);
+cab(714,458,1046,460.5,.2,.53,'palha',fInfo('palha','Sala · frentes do rack em palha indiana'),'s',6);
+// plantas: uma em cima da prateleira (pendente, à direita) e uma de piso ao lado do rack
+{const pl={type:'room',t:'Plantas da parede da TV',s:'Sala de estar · uma planta pendente na prateleira sobre a TV e uma planta de piso ao lado do rack (espécies a escolher)'};
+ const vaso=M({color:'#e9e4da',roughness:.6}),f1=M({color:'#4f7a46',roughness:.85}),f2=M({color:'#6b9a4f',roughness:.85}),lf=new THREE.SphereGeometry(.03,8,6);
+ const folha=(x,y,z,k)=>{const s=new THREE.Mesh(lf,k%2?f2:f1);s.scale.set(1.25,.55,1);s.rotation.set(k*.7,k*1.3,k*.4);s.position.set(X(x),BASE+z,Z(y));add(s,pl)};
+ const px=1040,py=426,zb=1.76;cyl(px,py,.07,zb,zb+.14,vaso,pl,18);   // na ponta direita, para os ramos não caírem na frente da tela
+ for(let i=0;i<16;i++){const a=i*2.4,r=1+(i%4)*2.4;folha(px+Math.cos(a)*r,py+Math.sin(a)*r,zb+.16+(i%3)*.035,i)}
+ [[-2,.35],[2,.5],[6,.28],[10,.42]].forEach(([dx,cai],j)=>{for(let d=0;d<=cai;d+=.045)folha(px+dx+Math.sin(d*8+j)*1.5,440+Math.sin(d*5)*1.2,zb+.1-d,j+d*40|0)});
+ // planta de piso ao lado do rack
+ const qx=1088,qy=440;cyl(qx,qy,.16,0,.42,vaso,pl,24);cyl(qx,qy,.15,.41,.43,MAT.plant,pl,24);
+ for(let i=0;i<34;i++){const a=i*2.4,h=.5+(i%9)*.09,r=(2+(i%5)*2.6)*(.5+h*.5);folha(qx+Math.cos(a)*r,qy+Math.sin(a)*r,h,i)}}
+box(745,470,1065,660,0,.01,MAT.rug);
+// Sofá atual do casal: Coliseu 2,30 m, linho cor 301 (nota fiscal: "Sofá cama Lira 2,30 m linho", Sofacom). Retrátil e reclinável; mostrado fechado. Mesa de centro retirada.
+{const sof={type:'room',t:'Sofá retrátil e reclinável 2,30 m (o que vocês já têm)',s:'Sala de estar · modelo Coliseu, tecido linho, cor 301. Nota fiscal da Sofacom descreve “Sofá cama Lira 2,30 m linho”. Largura 2,30 m (nota); profundidade ≈ 1,00 m fechado / ≈ 1,55 m aberto e altura ≈ 0,95 m são estimativas: medir no local'};
+ const LIN=M({map:tex(linenC('#9a999b',41),[3,3]),roughness:.95}),PE=M({color:'#2a2a2c',roughness:.6});
+ [[800,563],[1010,563],[800,646],[1010,646]].forEach(([a,b])=>box(a-3,b-3,a+3,b+3,0,.08,PE));
+ box(796,558,1014,650,.08,.42,LIN,sof);
+ box(796,558,817,650,.42,.64,LIN,sof);box(993,558,1014,650,.42,.64,LIN,sof); // braços
+ box(817,630,993,650,.42,.7,LIN,sof); // encosto fixo
+ box(818,561,904.5,630,.42,.52,LIN,sof);box(905.5,561,992,630,.42,.52,LIN,sof); // dois assentos retráteis
+ box(904.5,561,905.5,630,.42,.52,MAT.seam);
+ [[840,580],[861,580],[882,580],[840,605],[861,605],[882,605],[927,580],[948,580],[969,580],[927,605],[948,605],[969,605]].forEach(([a,b])=>box(a-.6,b-.6,a+.6,b+.6,.52,.522,MAT.seam)); // capitonê
+ [[861],[948.5]].forEach(([cx])=>{const al=new THREE.Mesh(new THREE.BoxGeometry(86*S,.42,.16),LIN);al.position.set(X(cx),BASE+.78,Z(618));al.rotation.x=-.28;al.castShadow=true;al.userData.info=sof;pickables.push(al);GROUP.add(al)}); // almofadas soltas do encosto
+}
+plantPot(690,430,.9);
+DY=47; // torre quente e geladeira acompanham a parede real cozinha × hall
+// Gradil vazado (Fresno) + torres
+// Parede da cozinha (da sala para a lavanderia): passagem para a sala · parede branca (atrás, móvel do hall) · torre quente · parede branca · geladeira, encostada na separação/porta da lavanderia (sem armário da torre)
+// torre quente no vão onde hoje é uma porta: rente à parede do lado da cozinha e avançando para o hall, ao lado do armário lateral; espelho nas costas
+GROUP=antesA;cab(1184,575,1256,635,0,2.17,'fresno',fInfo('fresno','Cozinha · torre quente (no vão da antiga porta, avança para o hall; acima dela é parede)'),'s',1,{rows:[.4,.7,1.33,1.76]});GROUP=antesC;
+box(1189,635,1252,639,.7,1.32,MAT.blackGlass,eInfo('forno'));box(1204,639,1236,641,1.24,1.26,MAT.inox);
+box(1189,635,1252,639,1.35,1.74,MAT.black,eInfo('micro'));GROUP=floors[2];
+/* nicho sobre a geladeira (01/12): um vão só, sem prateleira no meio; por dentro (fundo, laterais, base e teto) no mesmo material da bancada da janela.
+   Usa FIN.salvia.mat: trocando o verde da bancada, o nicho acompanha */
+function nichoVerde(mat,info,fk){const nv=fInfo('salvia','Cozinha · nicho sobre a geladeira, por dentro na mesma cor da bancada da janela (acompanha a troca de cor)'),T=2.36;
+  // um nicho só, na altura do vão de baixo de antes (1,98 a 2,36 m); acima dele o armário é fechado, na madeira
+  box(1355,632,1435,690,T,2.77,mat,info,fk);
+  box(1356,632,1434,633.2,1.98,T,FIN.salvia.mat,nv,'salvia');box(1355,633,1356.2,690,1.98,T,FIN.salvia.mat,nv,'salvia');box(1433.8,633,1435,690,1.98,T,FIN.salvia.mat,nv,'salvia');
+  box(1356,633,1434,690,1.98,1.992,FIN.salvia.mat,nv,'salvia');box(1356,633,1434,690,T-.012,T,FIN.salvia.mat,nv,'salvia')}
+// 01/12: o armário em volta da geladeira saiu (fica só a geladeira); ele só aparece em "Como era antes"
+GROUP=antesA;{const ng=fInfo('fresno','Cozinha · moldura do nicho aberto sobre a geladeira e lateral funda ao lado dela (projeto da marcenaria)');
+ box(1350,628,1355,712,0,2.8,FIN.fresno.mat,ng,'fresno');box(1435,628,1440,690,1.95,2.8,FIN.fresno.mat,ng,'fresno');
+ box(1355,628,1435,690,1.95,1.98,FIN.fresno.mat,ng,'fresno');box(1355,628,1435,690,2.77,2.8,FIN.fresno.mat,ng,'fresno');box(1355,628,1435,632,1.98,2.77,FIN.fresno.mat,ng,'fresno');
+ nichoVerde(FIN.fresno.mat,ng,'fresno')}GROUP=floors[2];
+// Geladeira IM8IS (comprada 18/10/2026): 2 portas em cima, gaveta freezer embaixo, dispenser na porta esquerda
+function geladeira(){
+box(1355,632,1435,700,0,1.9,MAT.inox,eInfo('geladeira'));box(1394,700,1396,702,.64,1.9,MAT.seam);
+box(1355,700,1435,702,.62,.64,MAT.seam);box(1365,702,1382,704,1.12,1.42,MAT.black,eInfo('geladeira'));
+box(1387,702,1390,705,.85,1.55,MAT.inox,eInfo('geladeira'));box(1400,702,1403,705,.85,1.55,MAT.inox,eInfo('geladeira'));
+box(1370,702,1420,705,.5,.53,MAT.inox,eInfo('geladeira'))}
+// 01/12: com a divisória de marcenaria no lugar da parede (≈ 8 cm mais para o lado da lavanderia), a geladeira continua encostada nela
+GROUP=antesC;geladeira();GROUP=depoisC;DX=8;geladeira();
+/* 01/12 (2): nicho aéreo sobre a geladeira, só ele (sem lateral de madeira descendo até o chão).
+   Caixa por fora na madeira escolhida (Fresno no atual, madeira selecionada na proposta), por dentro no verde da bancada da janela (FIN.salvia.mat, acompanha a troca de verde).
+   Planta pendente no canto esquerdo, com os ramos caindo pela frente */
+{const z0=1.98,z1=2.4,e=.02;
+ [[depoisA,FIN.fresno.mat,'fresno'],[depoisP,FIN.madeira.mat,'madeira']].forEach(([g,m,k])=>{GROUP=g;
+  const nf=fInfo(k,'Cozinha · nicho aéreo sobre a geladeira (por fora na madeira, por dentro no verde da bancada da janela)');
+  box(1355,634,1435,700,z0,z0+e,m,nf,k);box(1355,634,1435,700,z1-e,z1,m,nf,k);
+  box(1355,634,1357,700,z0+e,z1-e,m,nf,k);box(1433,634,1435,700,z0+e,z1-e,m,nf,k);box(1357,634,1433,636,z0+e,z1-e,m,nf,k)});
+ GROUP=depoisC;const nv=fInfo('salvia','Cozinha · nicho aéreo sobre a geladeira, por dentro na mesma cor da bancada da janela (acompanha a troca de cor)'),SV=FIN.salvia.mat;
+ box(1357,636,1433,637.2,z0+e,z1-e,SV,nv,'salvia');box(1357,637,1358.2,700,z0+e,z1-e,SV,nv,'salvia');box(1431.8,637,1433,700,z0+e,z1-e,SV,nv,'salvia');
+ box(1357,637,1433,700,z0+e,z0+e+.008,SV,nv,'salvia');box(1357,637,1433,700,z1-e-.008,z1-e,SV,nv,'salvia');
+ // planta pendente (tipo jiboia) num vaso no canto
+ const pl={type:'room',t:'Planta pendente no nicho',s:'Cozinha gourmet · vaso no canto do nicho sobre a geladeira, com os ramos caindo pela frente (ex.: jiboia, filodendro brasil ou costela-de-adão-mini)'};
+ const zb=z0+e+.008,px=1367,py=652,vaso=M({color:'#e9e4da',roughness:.6});
+ cyl(px,py,.065,zb,zb+.13,vaso,pl,18);cyl(px,py,.058,zb+.125,zb+.135,MAT.plant,pl,18);
+ const fol=M({color:'#4f7a46',roughness:.85}),fol2=M({color:'#6b9a4f',roughness:.85}),lf=new THREE.SphereGeometry(.026,8,6);
+ const folha=(x,y,z,k)=>{const s=new THREE.Mesh(lf,k%2?fol2:fol);s.scale.set(1.25,.55,1);s.rotation.set(k*.7,k*1.3,k*.4);s.position.set(X(x),BASE+z,Z(y));add(s,pl)};
+ for(let i=0;i<14;i++){const a=i*2.4,r=1+(i%4)*2.2;folha(px+Math.cos(a)*r,py+Math.sin(a)*r,zb+.15+(i%3)*.03,i)}   // copa
+ // ramos: saem do vaso, vão até a borda da frente e caem
+ [[-6,.0,.22],[0,.04,.32],[6,.02,.18],[11,.06,.27],[-2,.08,.14],[16,.03,.1]].forEach(([dx,dz,cai],j)=>{
+  const x0=px+dx*.3,x1=px+dx,yb=702;
+  for(let t=0;t<=1;t+=.1)folha(x0+(x1-x0)*t,py+(yb-py)*t,zb+.15-.12*t+dz*t,j+t*10|0);            // pelo piso do nicho
+  for(let d=.04;d<=cai;d+=.045)folha(x1+Math.sin(d*9+j)*1.5,yb+4+Math.sin(d*5)*1.2,zb-d,j+d*40|0)}); // caindo pela frente
+}
+DX=0;GROUP=floors[2];
+DY=0;
+// Bancada da parede (Salvia) + granito
+const BT=.92;
+cab(675,983,746,1040,.1,.88,'salvia',fInfo('salvia','Cozinha · gavetas sob a bancada'),'n',1,{rows:[.5]});
+cab(802,983,850,1040,.1,.88,'salvia',fInfo('salvia','Cozinha · gavetas sob a bancada'),'n',1,{rows:[.36,.62]});
+// Churrasqueira: Scheer Parrilla Cooktop Automática 585 mm (58,5 cm = 55,7 px), ao lado da porta do terraço
+box(746,983,801.7,1040,.27,.88,MAT.frame,eInfo('braseiro'));
+box(747,985,800.7,1038,.88,.95,MAT.inox,eInfo('braseiro'));box(750,988,797.7,1035,.95,.96,MAT.black,eInfo('braseiro'));
+for(let i=0;i<5;i++)box(752,991+i*9.5,795.7,993+i*9.5,1.0,1.01,MAT.inox,eInfo('braseiro'));
+[[750,989],[797.7,989],[750,1034],[797.7,1034]].forEach(([a,b])=>box(a-1,b-1,a+1,b+1,.95,1.01,MAT.inox));
+// Dominó Tramontina 30 × 50 cm, 3 cm à esquerda da churrasqueira
+box(714.5,986,743.1,1034,BT,BT+.025,MAT.black,eInfo('domino'));cyl(728.8,1006,.065,BT+.025,BT+.04,MAT.frame,eInfo('domino'));
+box(717,988,741,990,BT+.04,BT+.05,MAT.inox);box(717,1022,741,1024,BT+.04,BT+.05,MAT.inox);cyl(728.8,1030,.012,BT+.025,BT+.045,MAT.inox,eInfo('domino'),10);
+// Coifa da churrasqueira: duas opções, alternadas pelo botão "Coifa da churrasqueira" (A = 100 × 60, B = 120 × 70)
+const coifaA=new THREE.Group(),coifaB=new THREE.Group();floors[2].add(coifaA,coifaB);
+GROUP=coifaA; // opção A: ilha 100 × 60 × 100 cm, motor 2.000 m³/h, chaminé para fora
+const coifa=eInfo('coifa');
+box(710.4,983,805.6,1040,1.8,2.05,MAT.inox,coifa);box(714,986,802,1037,1.795,1.8,MAT.black,coifa);
+box(743.7,997.5,772.3,1026,2.05,2.8,MAT.inox,coifa);
+box(748,1026,768,1050,2.62,2.78,MAT.inox,{type:'room',t:'Duto da coifa',s:'Cozinha gourmet · chaminé da coifa saindo para a área externa (trajeto aproximado)'});
+GROUP=coifaB; // opção B: ilha 120 × 70 cm, kit com 3 m de tubo de 150 mm, 1 curva de 90° e exaustor de 150 mm
+const coifa2=eInfo('coifa2');
+// formato piramidal (triangular de lado): saia reta embaixo, corpo afunilando até o tubo
+box(700.9,973.7,815.2,1040.4,1.68,1.8,MAT.inox,coifa2);box(704.5,977.3,811.6,1036.8,1.675,1.68,MAT.black,coifa2);
+{let g=new THREE.CylinderGeometry(.177,.7071,.55,4,1);g.rotateY(Math.PI/4);g=g.toNonIndexed();g.computeVertexNormals();
+  const p=new THREE.Mesh(g,MAT.inox);p.scale.set(1.2,1,.7);p.position.set(X(758),BASE+1.8+.275,Z(1007));add(p,coifa2)}
+cyl(758,1007,.085,2.35,2.4,MAT.inox,coifa2,16);cyl(758,1007,.075,2.4,2.62,MAT.inox,coifa2,16);
+{const k=new THREE.Mesh(new THREE.SphereGeometry(.085,14,10),MAT.inox);k.position.set(X(758),BASE+2.66,Z(1007));add(k,coifa2)}
+{const t=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,(1050-1007)*S,16),MAT.inox);t.rotation.x=Math.PI/2;t.position.set(X(758),BASE+2.66,Z(1028.5));add(t,{type:'room',t:'Tubo de 150 mm com curva de 90°',s:'Cozinha gourmet · kit da coifa 120 × 70: 3 m de tubo e 1 curva, saindo para a área externa (trajeto aproximado)'})}
+{const f=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.26,20),MAT.frame);f.rotation.x=Math.PI/2;f.position.set(X(758),BASE+2.66,Z(1030));add(f,{type:'room',t:'Exaustor de 150 mm',s:'Cozinha gourmet · motor em linha do kit da coifa 120 × 70 (posição aproximada)'})}
+GROUP=floors[2];
+let COIFA='a';
+function setCoifa(k){COIFA=k==='b'?'b':'a';coifaA.visible=COIFA==='a';coifaB.visible=COIFA==='b';store('coifa',COIFA)}
+setCoifa(store('coifa')||'a');
+box(850,983,898,1040,.05,.88,MAT.blackGlass,eInfo('cervejeira'));
+cyl(874,1010,.035,BT,BT+.33,MAT.inox,eInfo('cervejeira'),12);box(866,1003,882,1018,BT+.25,BT+.3,MAT.inox,eInfo('cervejeira'));
+box(900,983,925,1040,.15,.8,MAT.blackGlass,eInfo('adega'));
+cab(925,983,1077,1040,.1,.88,'salvia',fInfo('salvia','Cozinha · armários sob a bancada'),'n',3);
+GROUP=antesC;cab(1077,997,1460,1040,.1,.88,'salvia',fInfo('salvia','Cozinha · armários sob a bancada'),'n',8);GROUP=depoisC;
+// 01/12: a última porta, no canto, virou cesto fruteira deslizante (aramado, 2 cestos); as outras 7 portas continuam
+cab(1077,997,1412,1040,.1,.88,'salvia',fInfo('salvia','Cozinha · armários sob a bancada'),'n',7);
+{const fr={type:'room',t:'Cesto fruteira deslizante',s:'Cozinha gourmet · no canto da bancada da parede, no lugar da última porta: gaveta com 2 cestos aramados em corrediça telescópica (vão ≈ 45 cm), fundo dos cestos na madeira escolhida. Modelo e acabamento do aramado a definir com a marcenaria'};
+ // caixa do vão (laterais, fundo e base) na madeira escolhida: Fresno no "atual", madeira selecionada na proposta
+ [[depoisA,FIN.fresno.mat,'fresno'],[depoisP,FIN.madeira.mat,'madeira']].forEach(([g,m,k])=>{GROUP=g;
+  box(1412,997,1414,1040,.1,.88,m,fr,k);box(1458,997,1460,1040,.1,.88,m,fr,k);box(1414,1038,1458,1040,.1,.88,m,fr,k);
+  box(1414,999,1458,1038,.1,.12,m,fr,k)});GROUP=depoisC;
+ const fc=[M({color:0xd8402c}),M({color:0xf0b429}),M({color:0x7ab03c}),M({color:0xe8812a})];
+ [[.14,.46],[.52,.86]].forEach(([z0,z1],k)=>{
+  box(1415,996,1457,999,z0,z0+.015,MAT.inox,fr);box(1415,996,1457,997,z1-.015,z1,MAT.inox,fr);   // fundo e borda de cima, na frente
+  for(let i=0;i<8;i++)box(1416+i*5.6,996,1417+i*5.6,997,z0,z1,MAT.inox,fr);                       // varetas da frente
+  // fundo do cesto na madeira escolhida: Fresno no "atual"; na proposta, o mesmo material da madeira selecionada (acompanha a troca)
+  GROUP=depoisA;box(1415,999,1457,1037,z0,z0+.018,FIN.fresno.mat,fr,'fresno');
+  GROUP=depoisP;box(1415,999,1457,1037,z0,z0+.018,FIN.madeira.mat,fr,'madeira');GROUP=depoisC;
+  for(let i=0;i<5;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(.045,12,9),fc[(i+k)%4]);
+   s.position.set(X(1421+i*8),BASE+z0+.06,Z(1006+((i*7+k*3)%20)));add(s,fr)}});}
+GROUP=floors[2];
+// micro-ondas embutido embaixo da bancada, de frente para o forno da ilha (59,5 × 38,9 cm)
+GROUP=depoisC;box(1263.6,995.5,1320.4,998,.42,.81,MAT.black,eInfo('micro'));box(1268,994.8,1300,995.5,.47,.76,MAT.blackGlass,eInfo('micro'));box(1306,994.8,1316,995.5,.6,.72,MAT.frame);GROUP=floors[2];
+const balcao={type:'room',t:'Bancada da parede',s:'Cozinha gourmet · granito Branco Siena, testeira 3 cm'};
+box(675,981,1077,1041,.88,BT,MAT.siena,balcao);
+box(1077,995,1460,1041,.88,BT,MAT.siena,balcao);
+box(675,1041,1460,1043,BT,1.12,MAT.siena);
+for(let i=0;i<3;i++)box(1150+i*80,1035,1205+i*80,1040,1.6,1.62,MAT.frame);
+// Filtro/purificador de água em cima da bancada, bem no canto (01/12)
+GROUP=depoisC;{const fi=eInfo('filtro');
+ box(1431,1012,1457,1039,BT,BT+.42,MAT.white,fi);box(1432,1011,1456,1012,BT+.2,BT+.4,MAT.black,fi);
+ box(1440,1004,1448,1012,BT+.3,BT+.33,MAT.inox,fi);cyl(1444,1006,.008,BT+.24,BT+.3,MAT.inox,fi,8);
+ box(1435,1004,1453,1012,BT,BT+.012,MAT.inox,fi)}GROUP=floors[2];
+// Ilha
+// Ilha nas medidas reais: 325 × 110 cm (base 70 + balcão 40 do lado das banquetas)
+DX=-8;DY=-15;
+GROUP=atualG;cab(1046,857,1332,912,.1,.88,'areia',fInfo('areia','Cozinha · frentes da ilha'),'s',5,{rows:[.5]});
+GROUP=floors[2];
+box(1046,850,1332,857,0,.88,MAT.siena,{type:'room',t:'Fundo da ilha em pedra',s:'Cozinha gourmet · lado virado para a sala, em granito Branco Siena, por causa das banquetas'});
+DX=0;DY=0;
+// Banquetas no estilo da foto: concha de madeira curvada (nogueira) com assento e encosto em couro caramelo, 4 pés de madeira e aro de apoio preto.
+// Encosto virado para trás (lado das torres), assento de frente para o balcão da ilha
+{const ban={type:'room',t:'Banqueta',s:'Cozinha gourmet · estilo da foto: concha de madeira curvada, assento e encosto em couro caramelo, pés de madeira e aro de apoio preto. Altura do assento ≈ 65 cm (balcão a 90 cm)'};
+ const NOG=M({map:tex(woodC('#6e4528','#3a2312',61,false)),roughness:.5}),COU=M({color:'#b07446',roughness:.55}),ARO=M({color:'#1d1d1f',roughness:.4,metalness:.5});
+ function banqueta(x,y){const g=new THREE.Group(),A=(me)=>{me.castShadow=true;me.userData.info=ban;pickables.push(me);g.add(me)};
+   [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([a,b])=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.035,.64,.035),NOG);l.position.set(a*.17,.32,b*.17);l.rotation.z=-a*.1;l.rotation.x=b*.1;A(l)});
+   const r=new THREE.Mesh(new THREE.TorusGeometry(.19,.01,8,32),ARO);r.rotation.x=Math.PI/2;r.position.y=.24;A(r);
+   const st=new THREE.Mesh(new THREE.CylinderGeometry(.24,.22,.05,32),NOG);st.position.y=.625;A(st);
+   const se=new THREE.Mesh(new THREE.CylinderGeometry(.225,.225,.05,32),COU);se.position.y=.67;A(se);
+   const L=3.6,sh=new THREE.Mesh(new THREE.CylinderGeometry(.245,.245,.26,32,1,true,Math.PI-L/2,L),M({map:NOG.map,roughness:.5,side:THREE.DoubleSide}));sh.position.y=.78;A(sh);
+   const ins=new THREE.Mesh(new THREE.CylinderGeometry(.232,.232,.2,32,1,true,Math.PI-1.4,2.8),M({color:'#b07446',roughness:.55,side:THREE.DoubleSide}));ins.position.y=.8;A(ins);
+   g.position.set(X(x),BASE,Z(y));GROUP.add(g)}
+ [1110,1190,1270].forEach(x=>banqueta(x,774))}
+box(1033,792,1342,897,.88,.92,MAT.siena,{type:'room',t:'Ilha 325 × 110 cm, h = 90 cm',s:'Cozinha gourmet · granito Branco Siena escovado; base de 70 cm e balcão de 40 cm do lado das banquetas (planta cotada)'});
+// Lateral da ilha do lado do cooktop: pedra descendo até o chão, em toda a profundidade do tampo (base + balcão), com nicho de temperos só ao lado do cooktop
+{const lat={type:'room',t:'Lateral da ilha em pedra com nicho de temperos',s:'Cozinha gourmet · Branco Siena descendo do tampo até o piso em toda a profundidade da pedra de cima (110 cm), com nicho de temperos ao lado do cooktop (≈ 45 × 38 × 14 cm, medidas a definir)'};
+ const ny0=846,ny1=888,nz0=.42,nz1=.8; // nicho alinhado com o cooktop
+ // chapa lateral (4 cm) de 792 a 897, com o recorte do nicho
+ box(1338,792,1342,ny0,0,.88,MAT.siena,lat);box(1338,ny1,1342,897,0,.88,MAT.siena,lat);
+ box(1338,ny0,1342,ny1,0,nz0,MAT.siena,lat);box(1338,ny0,1342,ny1,nz1,.88,MAT.siena,lat);
+ // miolo em pedra entre a base e a chapa, com o nicho escavado
+ box(1324,835,1338,ny0,0,.88,MAT.siena,lat);box(1324,ny1,1338,897,0,.88,MAT.siena,lat);
+ box(1324,ny0,1338,ny1,0,nz0,MAT.siena,lat);box(1324,ny0,1338,ny1,nz1,.88,MAT.siena,lat);box(1324,ny0,1327,ny1,nz0,nz1,MAT.siena,lat);
+ [[852,.06,.13],[860,.045,.1],[868,.05,.12],[876,.045,.09],[883,.05,.13]].forEach(([y,r,h])=>cyl(1333,y,r*.55,nz0,nz0+h,y%2?MAT.glass:MAT.pot,null,12))}
+// Lateral do lado da lava-louças: mesma pedra descendo até o chão em toda a profundidade do tampo (sem nicho)
+box(1033,792,1037,897,0,.88,MAT.siena,{type:'room',t:'Lateral da ilha em pedra',s:'Cozinha gourmet · lado da lava-louças: Branco Siena descendo do tampo até o piso em toda a profundidade da pedra de cima (110 cm)'});
+DX=-8;DY=-15;
+box(1047,910,1102,914,.05,.86,MAT.inox,eInfo('lava'));box(1050,914,1097,916,.75,.78,MAT.frame);
+box(1262,858,1338,906,.92,.935,MAT.blackGlass,eInfo('cooktop'));
+[[1280,870],[1320,870],[1300,882],[1280,895],[1320,895]].forEach(([a,b])=>cyl(a,b,.035,.935,.955,MAT.frame,eInfo('cooktop'),12));
+box(1140,862,1195,900,.9,.925,MAT.inox);cyl(1167,856,.012,.92,1.25,MAT.inox,null,8);
+// forno embutido na ilha, embaixo do cooktop, virado para a bancada da parede (59,6 × 59,6 cm)
+GROUP=depoisC;box(1271.6,910,1328.4,913.5,.12,.71,MAT.blackGlass,eInfo('forno'));box(1280,913.5,1320,915.5,.63,.65,MAT.inox);box(1271.6,910,1328.4,913.6,.66,.71,MAT.black,eInfo('forno'));GROUP=floors[2];
+// Coifa redonda de ilha sobre o cooktop (cilindro inox do teto até 70 cm acima do cooktop, como a da foto)
+const coifa3=eInfo('coifa3');
+cyl(1300,882,.2,1.64,2.8,MAT.inox,coifa3,40);cyl(1300,882,.203,1.71,1.73,MAT.frame,coifa3,40);cyl(1300,882,.185,1.635,1.64,MAT.black,coifa3,40);
+{const led=M({color:'#3b6cff',emissive:'#2b5cff',emissiveIntensity:1.4});[0,1,2,3,4].forEach(i=>{const d=new THREE.Mesh(new THREE.SphereGeometry(.007,8,6),led);
+  d.position.set(X(1300),BASE+2.05+i*.035,Z(882)-.2);GROUP.add(d)})}
+DX=0;DY=0;
+// Mesa de jantar
+// mesa 4 lugares: tampo de vidro branco, base em madeira (2 colunas ligadas embaixo); cadeiras em madeira com encosto de palha e assento estofado claro
+{const mesa={type:'room',t:'Mesa de jantar · tampo de vidro branco',s:'Cozinha gourmet · 4 lugares, base em madeira. Medidas aproximadas: 130 × 80 cm (modelo da foto enviada). Encostada na ponta da ilha'};
+ const MADM=M({map:tex(woodC('#b9773f','#6e4220',51,false)),roughness:.55}),VID=M({color:'#f3f3ef',roughness:.12,metalness:.05});
+ box(909,806,1033,882,.73,.76,VID,mesa);box(911,808,1031,880,.71,.73,MADM,mesa);
+ box(934,832,951,856,0,.71,MADM,mesa);box(991,832,1008,856,0,.71,MADM,mesa);box(929,837,1013,851,0,.07,MADM,mesa);
+ const cad={type:'room',t:'Cadeira',s:'Cozinha gourmet · madeira com encosto em palha e assento estofado claro (como a foto)'};
+ function cadeira(x,y,rot){const g=new THREE.Group(),P=(w,h,d,px,py,pz,m)=>{const me=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);me.position.set(px,py,pz);me.castShadow=true;me.userData.info=cad;pickables.push(me);g.add(me)};
+   [[-.19,.19],[.19,.19]].forEach(([a,b])=>P(.035,.44,.035,a,.22,b,MADM));
+   [-.19,.19].forEach(a=>P(.035,.88,.035,a,.44,-.19,MADM));
+   P(.42,.04,.42,0,.43,0,MADM);P(.44,.06,.44,0,.48,.01,MAT.fabric);
+   P(.38,.04,.03,0,.86,-.19,MADM);P(.38,.04,.03,0,.56,-.19,MADM);P(.34,.26,.012,0,.71,-.19,FIN.palha.mat);
+   g.position.set(X(x),BASE,Z(y));g.rotation.y=rot;GROUP.add(g)}
+ [944,999].forEach(x=>{cadeira(x,786,0);cadeira(x,902,Math.PI)})}
+pendant(939,844,1.95);pendant(1003,844,1.95);pendant(1142,845,2.1);pendant(1242,845,2.1);
+// Lavanderia / despensa
+DX=-14;cab(1570,645,1628,815,.1,.86,'areia',fInfo('areia','Lavanderia · armários sob o tanque'),'w',3,{rows:[.5]});
+box(1567,643,1630,817,.86,.9,MAT.granite);box(1580,680,1622,730,.9,.92,MAT.inox);cyl(1622,705,.012,.9,1.15,MAT.inox,null,8);
+GROUP=antesC;cab(1595,645,1630,864,1.6,2.4,'areia',fInfo('areia','Lavanderia · armários suspensos (saíram em 01/12: no lugar, vidro fixo)'),'w',4);GROUP=floors[2];
+box(1568,806,1628,864,0,.85,MAT.white,{type:'room',t:'Máquina de lavar e secar',s:'Lavanderia · não consta na planilha'});cyl(1565,835,.17,.3,.6,MAT.blackGlass);DX=0;
+for(let i=0;i<4;i++)box(1456,640,1490,695,.4+i*.45,.42+i*.45,MAT.neutral);
+cab(1456,700,1496,780,0,2.4,'areia',fInfo('areia','Lavanderia · torre vassoureiro'),'e',1);
+// antes de 01/12: parede de alvenaria entre cozinha e lavanderia, com o painel de madeira encostado do lado da cozinha
+GROUP=antesC;wall(1450,682,1450,871,{ops:[{s:104,e:184,k:'d'}]});
+GROUP=antesA;box(1438,682,1444,870,0,2.8,FIN.fresno.mat,fInfo('fresno','Cozinha · painel e porta de correr embutida da lavanderia'),'fresno');
+box(1436,784,1438,786,.05,2.1,MAT.seam);box(1436,866,1438,868,.05,2.1,MAT.seam);box(1436,786,1438,868,2.08,2.1,MAT.seam);
+const portaLav=fInfo('fresno','Lavanderia · porta de correr em Fresno Douro, embutida no painel da cozinha');
+box(1446,787,1449,865,0,2.08,FIN.fresno.mat,portaLav,'fresno');GROUP=antesC;box(1434,794,1436,798,.9,1.2,MAT.inox);box(1449,854,1451,858,.9,1.2,MAT.inox);
+/* 01/12: divisória de marcenaria no lugar da parede de alvenaria (cozinha × lavanderia), 12 cm, do trecho do lavabo até a parede da janela.
+   A porta de correr fica embutida dentro dela e corre para o lado da geladeira; a torre vassoureiro fica encostada atrás, do lado da lavanderia */
+function divLav(mat,fk,info,pinfo){
+  box(1444,682,1456,786,0,2.8,mat,info,fk);                 // trecho cheio (caixa onde a porta entra)
+  box(1444,786,1456,871,2.1,2.8,mat,info,fk);               // bandeira acima da porta
+  box(1448.5,787,1451.5,865,0,2.08,mat,pinfo,fk);           // porta de correr embutida
+  [[1442,1444],[1456,1458]].forEach(([a,b])=>{box(a,784,b,786,.05,2.1,MAT.seam);box(a,786,b,868,2.08,2.1,MAT.seam)}); // frisos do vão
+  box(1447.5,857,1448.5,862,.9,1.2,MAT.inox);box(1451.5,857,1452.5,862,.9,1.2,MAT.inox)} // puxador cava, dos dois lados
+GROUP=depoisA;divLav(FIN.fresno.mat,'fresno',fInfo('fresno','Cozinha × lavanderia · divisória de marcenaria (sem parede de alvenaria), com a porta de correr embutida'),fInfo('fresno','Lavanderia · porta de correr em Fresno Douro, embutida na divisória de marcenaria'));
+GROUP=floors[2];
+// Lavabo
+cab(1450,513,1560,555,.35,.82,'tijolo',fInfo('tijolo','Lavabo · gabinete suspenso'),'s',2);
+box(1448,513,1562,559,.82,.86,MAT.granite);box(1490,520,1525,548,.86,.95,MAT.white);
+box(1452,513,1500,535,1.15,1.5,FIN.tijolo.mat,fInfo('tijolo','Lavabo · nicho'),'tijolo');
+box(1470,513,1545,515,1.1,2.0,MAT.glass);
+toilet(1617,585,'w');
+// Terraço
+box(420,560,600,680,0,.75,MAT.deck,{type:'room',t:'SPA',s:'Terraço descoberto'});box(430,570,590,670,.75,.76,MAT.water);
+box(420,680,600,712,0,.45,MAT.deck,{type:'room',t:'Banco do SPA',s:'Terraço'});
+box(605,565,610,615,0,.5,MAT.glass);
+cyl(500,880,.5,.72,.76,MAT.wood);cyl(500,880,.04,0,.72,MAT.frame,null,8);
+[[440,880],[560,880],[500,820],[500,940]].forEach(([a,b])=>{cyl(a,b,.2,.42,.46,MAT.fabric)});
+// 01/12: saíram o ombrelone da mesa e o pergolado de madeira sobre o terraço (só aparecem em "Como era antes")
+GROUP=antesC;cyl(500,880,.018,0,2.3,MAT.frame,null,8);{const u=new THREE.Mesh(new THREE.ConeGeometry(1.25,.4,8,1,true),MAT.umbrella);u.position.set(X(500),BASE+2.2,Z(880));add(u)}
+GROUP=floors[2];plantPot(340,700,1.1);plantPot(340,1030,1);plantPot(630,1030,.9);plantPot(415,560,.8);
+GROUP=antesC;for(let i=0;i<7;i++)box(400,700+i*50,662,705+i*50,2.6,2.7,MAT.wood);
+box(400,700,405,1045,2.5,2.6,MAT.wood);
+GROUP=floors[2];
+
+/* ================= PROPOSTA 2º PAV: madeira viva + Verde Salvia intercalados ================= */
+GROUP=propG;
+const MW='madeira',MWm=FIN.madeira.mat,SVm=FIN.salvia.mat;
+/* porta lisa com puxador friso na quina (cava usinada no próprio MDF): a,b ao longo da face; F = coordenada da face; face 's'|'n'|'w'
+   pux: 'top' = friso na quina de cima (portas baixas), 'bot' = na quina de baixo (portas altas), 'side' = na quina lateral (portas de giro altas) */
+const FRISO_S=M({color:'#2f3527',roughness:.95});
+const FRISO_W=M({color:'#3d2a1a',roughness:.95});
+function porta(a,b,F,z0,z1,face,fin,info,pux){const fm=FIN[fin].mat,t=2,fz=.028,fw=2.6,FRISO=fin==='salvia'?FRISO_S:FRISO_W;
+  const R=(a1,b1,o1,o2,zz0,zz1,m,inf,fk)=>face==='s'?box(a1,F+o1,b1,F+o2,zz0,zz1,m,inf,fk):face==='n'?box(a1,F-o2,b1,F-o1,zz0,zz1,m,inf,fk):box(F-o2,a1,F-o1,b1,zz0,zz1,m,inf,fk);
+  a+=.6;b-=.6;
+  if(pux==='top'){R(a,b,0,t,z0,z1-fz,fm,info,fin);R(a,b,.3,t+.05,z1-fz,z1,FRISO)}
+  else if(pux==='bot'){R(a,b,0,t,z0+fz,z1,fm,info,fin);R(a,b,.3,t+.05,z0,z0+fz,FRISO)}
+  else if(pux==='side'){R(a,b-fw,0,t,z0,z1,fm,info,fin);R(b-fw,b,.3,t+.05,z0,z1,FRISO)}
+  else R(a,b,0,t,z0,z1,fm,info,fin)}
+const glow2=new THREE.MeshStandardMaterial({color:'#ffe1a8',emissive:'#ffb85c',emissiveIntensity:1.6});
+DY=-7;
+/* --- Sala: painel e rack iguais ao projeto, só trocando o Fresno Douro pela madeira nova (frentes em palha e Fontana continuam) */
+rbox(700,418,1060,458,.18,.55,MWm,fInfo(MW,'Sala · rack suspenso com os cantos arredondados (proposta: no lugar do Fresno Douro)'),MW,14);
+rbox(700,414,1060,438,1.72,1.76,MWm,fInfo(MW,'Sala · prateleira sobre a TV, do mesmo comprimento do rack (≈ 3,80 × 0,25 m), com os cantos arredondados'),MW,6);
+DY=47;
+/* --- Cozinha: torre quente (acompanha a parede real cozinha × hall) */
+const tq=fInfo(MW,'Cozinha · torre quente inteira na madeira da proposta, portas lisas com friso na quina (proposta)');
+// torre vai só até logo acima do micro (acima é parede); em cima do micro, nicho aberto com Salvia por dentro
+GROUP=antesP;box(1184,575,1256,635,0,1.76,MWm,tq,MW);
+box(1184,575,1256,600,1.76,2.17,MWm,tq,MW);box(1184,600,1187,635,1.76,2.17,MWm,tq,MW);box(1253,600,1256,635,1.76,2.17,MWm,tq,MW);box(1187,600,1253,635,2.13,2.17,MWm,tq,MW);
+const nic=fInfo('salvia','Cozinha · nicho aberto acima do micro-ondas, com Verde Salvia por dentro (proposta)');
+box(1187,600,1253,602,1.76,2.13,SVm,nic,'salvia');box(1187,602,1189,635,1.76,2.13,SVm,nic,'salvia');box(1251,602,1253,635,1.76,2.13,SVm,nic,'salvia');
+box(1189,602,1251,635,1.76,1.78,SVm,nic,'salvia');box(1189,602,1251,635,2.11,2.13,SVm,nic,'salvia');
+box(1191,606,1249,611,2.098,2.11,glow2);
+cyl(1205,618,.045,1.78,1.95,MAT.pot,null,14);cyl(1228,618,.06,1.78,1.86,MAT.fabric,null,16);
+box(1186,635,1254,637,0,.08,MAT.seam);
+porta(1186,1254,635,.1,.39,'s',MW,tq,'top');porta(1186,1254,635,.41,.68,'s',MW,tq,'top'); // 2 gavetas
+GROUP=propG;
+/* armário sobre a geladeira (geladeira encostada na separação da lavanderia): moldura em madeira, portas Salvia */
+GROUP=antesP; // 01/12: saiu, fica só a geladeira (aparece em "Como era antes")
+const ag=fInfo(MW,'Cozinha · moldura do nicho aberto sobre a geladeira e lateral funda ao lado dela, na madeira da proposta (por dentro, a cor da bancada da janela)');
+box(1350,628,1355,712,0,2.8,MWm,ag,MW);box(1435,628,1440,690,1.95,2.8,MWm,ag,MW);
+box(1355,628,1435,690,1.95,1.98,MWm,ag,MW);box(1355,628,1435,690,2.77,2.8,MWm,ag,MW);box(1355,628,1435,632,1.98,2.77,MWm,ag,MW);
+nichoVerde(MWm,ag,MW);GROUP=propG;
+DX=-8;DY=-15;
+/* ilha: frentes em madeira (sai o Areia); o fundo virado para a sala continua em pedra */
+cab(1046,857,1332,912,.1,.88,MW,fInfo(MW,'Cozinha · frentes da ilha em madeira (proposta; hoje Areia)'),'s',5,{rows:[.5]});
+box(1048,857,1330,912,0,.1,MAT.seam);
+DX=0;DY=0;
+/* painel da lavanderia e porta de correr em madeira */
+GROUP=antesP;box(1438,682,1444,870,0,2.8,MWm,fInfo(MW,'Cozinha · painel da lavanderia em madeira (proposta)'),MW);
+box(1436,784,1438,786,.05,2.1,MAT.seam);box(1436,866,1438,868,.05,2.1,MAT.seam);box(1436,786,1438,868,2.08,2.1,MAT.seam);
+box(1446,787,1449,865,0,2.08,MWm,fInfo(MW,'Lavanderia · porta de correr em madeira (proposta)'),MW);
+GROUP=depoisP;divLav(MWm,MW,fInfo(MW,'Cozinha × lavanderia · divisória de marcenaria na madeira da proposta (sem parede de alvenaria), com a porta de correr embutida'),fInfo(MW,'Lavanderia · porta de correr em madeira (proposta), embutida na divisória'));
+GROUP=propG;
+DY=47;
+/* --- Hall: cristaleira com duas opções para comparar (botão "Cristaleira" na proposta)
+   A: Salvia por fora, fundo em madeira com LED (referências 1 e 3) · B: madeira por fora, Salvia por dentro */
+const criA=new THREE.Group(),criB=new THREE.Group();propG.add(criA,criB);
+function cristaleiraProp(oM,oK,iM,iK,cr,crm){ // projeto da marcenaria: só prateleiras de vidro do chão ao topo, LED em cima e embaixo
+  box(1378,582,1382,620,0,2.5,oM,cr,oK);box(1378,582,1436,620,2.42,2.5,oM,cr,oK);box(1382,582,1436,620,0,.08,oM,cr,oK);
+  box(1382,612,1433,620,.08,2.42,iM,crm,iK);box(1382,586,1385,612,.08,2.42,iM,crm,iK);box(1385,586,1430,612,2.39,2.42,iM,crm,iK);
+  box(1385,608,1387,612,.1,2.4,glow2);box(1428,608,1430,612,.1,2.4,glow2);box(1386,590,1430,608,2.375,2.388,glow2);box(1386,590,1430,608,.08,.092,glow2);
+  box(1433,584,1436,615,.08,2.42,MAT.glass);box(1382,580,1433,582,.09,2.41,MAT.glass);
+  [.5,.95,1.4,1.85].forEach(hh=>box(1385,586,1430,612,hh,hh+.012,MAT.glass));
+  [1382,1406.5,1431].forEach(x=>box(x,579,x+2,581,.09,2.41,MAT.frame));
+  [[1395,600,.512],[1415,600,.512],[1400,600,.962],[1420,600,1.412]].forEach(([a,b,z])=>cyl(a,b,.035,z,z+.18,MAT.glass,null,10))}
+GROUP=criA;
+cristaleiraProp(SVm,'salvia',MWm,MW,
+  fInfo('salvia','Hall 2º pav · cristaleira opção A (proposta): por fora em verde, por dentro fundo em madeira com LED, prateleiras de vidro do chão ao topo e portas de vidro com perfil de alumínio'),
+  fInfo(MW,'Hall 2º pav · cristaleira opção A: fundo em madeira com fita de LED nas laterais (proposta)'));
+GROUP=criB;
+cristaleiraProp(MWm,MW,SVm,'salvia',
+  fInfo(MW,'Hall 2º pav · cristaleira opção B (proposta): por fora na madeira da proposta, prateleiras de vidro do chão ao topo e portas de vidro com perfil de alumínio'),
+  fInfo('salvia','Hall 2º pav · cristaleira opção B: por dentro em Verde Salvia (fundo, lateral e teto), com fita de LED (proposta)'));
+GROUP=propG;
+let CRI='b'; // 02/12: padrão passa a ser a opção B (madeira por fora); chave nova 'cri2' para valer também para quem tinha escolhido A antes
+function setCri(k){CRI=k==='a'?'a':'b';criA.visible=CRI==='a';criB.visible=CRI==='b';store('cri2',CRI)}
+setCri(store('cri2')||'b');
+/* aparador da adega em madeira */
+const ap=fInfo(MW,'Hall 2º pav · aparador em madeira, da cristaleira até a passagem para a cozinha, com colmeia de vinhos ao lado da cristaleira e adega ao lado da passagem (proposta)');
+aparadorHall(MWm,ap,MW);
+/* armário lateral: caixa em madeira, porta Salvia virada para a passagem */
+const al=fInfo(MW,'Hall 2º pav · armário lateral na madeira da proposta, com porta espelhada abrindo para o hall (projeto da marcenaria)');
+GROUP=antesP;box(1137,575,1182,621,0,2.4,MWm,al,MW);GROUP=propG;
+DY=0;
+/* bancada Salvia da janela: frisos (puxador na quina de cima e divisões entre portas e gavetas) na madeira da proposta */
+{const fr=fInfo(MW,'Cozinha · frisos da bancada Salvia da janela na madeira da proposta (puxador na quina e divisões das portas)');
+ function frisos(x1,x2,yF,n,rows){const y0=yF-1.1,y1=yF-.1;
+   box(x1+.6,y0,x2-.6,y1,.848,.876,MWm,fr,MW);
+   for(let i=1;i<n;i++){const xx=x1+(x2-x1)*i/n;box(xx-.6,y0,xx+.6,y1,.1,.876,MWm,fr,MW)}
+   (rows||[]).forEach(z=>box(x1+.6,y0,x2-.6,y1,z-.012,z+.012,MWm,fr,MW))}
+ frisos(675,746,983,1,[.5]);frisos(802,850,983,1,[.36,.62]);frisos(925,1077,983,3);frisos(1077,1460,997,8)}
+GROUP=floors[2];
+function applyGreen(){const g=GREENS[PROP?GREEN:'salvia'];FIN.salvia.mat.map=g.tx;FIN.salvia.mat.needsUpdate=true;Object.assign(FIN.salvia,{nome:g.nome,linha:g.linha+(PROP&&GREEN!=='salvia'?' · proposta':''),cor:g.cor});swatchCanvas.salvia=g.cv}
+function setGreen(k){GREEN=GREENS[k]?k:'salvia';store('verde',GREEN);applyGreen()}
+function setWood(k){WOOD=WOODS[k]?k:'acacia';const w=WOODS[WOOD];MWm.map=w.tx;MWm.needsUpdate=true;
+  Object.assign(FIN.madeira,{nome:w.nome,linha:'Proposta 2º pav · '+w.linha,cor:w.cor});swatchCanvas.madeira=w.cv;store('madeira',WOOD)}
+function setProp(on){PROP=!!on;atualG.visible=!PROP;propG.visible=PROP;applyGreen();FIN.salvia.onde=PROP?SALVIA_PROP:SALVIA_ONDE;
+  document.getElementById('pa').setAttribute('aria-pressed',String(!PROP));document.getElementById('pp').setAttribute('aria-pressed',String(PROP));store('prop2',PROP?'1':'0')}
+let ANTES=false; // só para comparar: volta a torre quente e as portas espelhadas do hall (não fica guardado)
+function setAntes(on){ANTES=!!on;[antesC,antesA,antesP].forEach(g=>g.visible=ANTES);[depoisC,depoisA,depoisP].forEach(g=>g.visible=!ANTES);
+  document.getElementById('ag').setAttribute('aria-pressed',String(!ANTES));document.getElementById('an').setAttribute('aria-pressed',String(ANTES))}
+
+/* ---------- rooms (labels + camera presets) ---------- */
+const ROOMS=[
+ {f:1,n:'Quarto suíte',c:[470,840],cam:[610,1005,1.62],tg:[420,672,1.25],fins:['linho','palha','areia'],alt:{n:'Quarto suíte · painel do closet',cam:[340,760,1.62],tg:[660,920,1.2]}},
+ {f:1,n:'Banho suíte',c:[520,590],cam:[420,652,1.65],tg:[605,540,1.0],fins:['oliva']},
+ {f:1,n:'Closet',c:[830,900],cam:[690,895,1.62],tg:[960,900,1.1],fins:[]},
+ {f:1,n:'Quarto 2',c:[830,500],cam:[985,645,1.62],tg:[790,420,.8],fins:[]},
+ {f:1,n:'Circulação',c:[900,712],cam:[700,720,1.6],tg:[960,790,1.3],fins:['fresno']},
+ {f:1,n:'Banho social',c:[1070,960],cam:[1022,1000,1.65],tg:[1110,820,1.0],fins:['ardosia']},
+ {f:1,n:'Quarto 1',c:[1280,880],cam:[1170,700,1.62],tg:[1440,945,1.2],fins:['linho']},
+ {f:1,n:'Escritório',c:[1515,660],cam:[1435,835,1.62],tg:[1590,540,1.05],fins:['fresno','areia']},
+ {f:1,n:'Hall íntimo',c:[1170,520],cam:[1290,640,1.6],tg:[1120,500,.8],fins:['fresno'],alt:{n:'Oratório e escritório aberto',cam:[1060,480,1.75],tg:[1350,690,1.1]}},
+ {f:2,n:'Sala de estar',c:[900,520],cam:[1090,672,1.6],tg:[860,411,1.35],fins:['fresno','palha'],pf:['madeira','salvia','palha']},
+ {f:2,n:'Cozinha gourmet',c:[1100,880],cam:[700,780,1.68],tg:[1300,900,.95],fins:['salvia','areia','fresno'],pf:['salvia','madeira'],
+   alt:{n:'Cozinha · bancada da parede',cam:[1250,740,1.7],tg:[900,1020,.85]}},
+ {f:2,n:'Lavabo',c:[1540,580],cam:[1446,622,1.62],tg:[1520,515,1.05],fins:['tijolo']},
+ {f:2,n:'Lavanderia',c:[1540,760],cam:[1458,875,1.62],tg:[1610,720,1.2],fins:['areia'],pf:['areia','madeira']},
+ {f:2,n:'Terraço',c:[480,760],cam:[340,1045,2.3],tg:[530,760,.5],fins:[]},
+ {f:2,n:'Hall',c:[1340,520],cam:[1160,425,2.25],tg:[1385,600,1.0],fins:['titanio'],pf:['madeira','salvia'],alt:{n:'Hall · sapateira ao lado da porta',cam:[1400,500,1.6],tg:[1505,315,.55]}}
+];
+function finsOf(r){return PROP&&r.pf?r.pf:r.fins}
+function V(f,p){const dx=f===1?10:0,dy=f===1?20:0,b=f===1?0:F2;return new THREE.Vector3((p[0]+dx-OX)*S,b+p[2],(p[1]+dy-OY)*S)}
+
+/* ---------- state & view ---------- */
+let floorMode='2',lowWalls=false,room=null,tab='amb',selected=null;
+const views={'1':{p:[0.4,12.2,7.6],t:[-0.3,0.2,-0.1]},'2':{p:[0.4,15.2,7.6],t:[-0.3,3.2,-0.1]},'b':{p:[9.5,17.5,15],t:[-0.3,2.6,-0.2]}};
+let anim=null;
+function fly(pos,tgt,ms){anim={p0:camera.position.clone(),t0:controls.target.clone(),p1:pos,t1:tgt,s:performance.now(),d:ms||900}}
+function overview(){room=null;const v=views[floorMode];fly(new THREE.Vector3(...v.p),new THREE.Vector3(...v.t));document.getElementById('back').hidden=true;applyFloors();renderPanel()}
+function applyFloors(){
+  const show1=floorMode==='1'||floorMode==='b'||(room&&room.f===1), show2=(floorMode==='2'||floorMode==='b')&&!(room&&room.f===1);
+  floors[1].visible=!!(room?room.f===1:show1); floors[2].visible=!!(room?room.f===2:show2);
+  floors[2].position.y=(floorMode==='b'&&!room)?2.2:0;
+  ['f1','f2','fb'].forEach(id=>document.getElementById(id).setAttribute('aria-pressed',String(id==='f'+floorMode)));
+}
+function applyWalls(){glazing.forEach(g=>g.visible=!lowWalls);wallsLow.forEach(w=>{const cut=1.15;if(!lowWalls){w.m.visible=true;w.m.scale.y=1;w.m.position.y=w.base+(w.z0+w.z1)/2;return}
+  if(w.z0>=cut){w.m.visible=false;return}w.m.visible=true;const top=Math.min(w.z1,cut),h0=w.z1-w.z0;w.m.scale.y=(top-w.z0)/h0;w.m.position.y=w.base+(w.z0+top)/2});
+  document.getElementById('wh').setAttribute('aria-pressed',String(!lowWalls));document.getElementById('wl').setAttribute('aria-pressed',String(lowWalls))}
+function goRoom(r,alt){room=r;applyFloors();const c=alt||r;fly(V(r.f,c.cam),V(r.f,c.tg),1100);document.getElementById('back').hidden=false;renderPanel()}
+
+/* ---------- labels ---------- */
+const labelsEl=document.getElementById('labels');
+ROOMS.forEach(r=>{const d=document.createElement('button');d.className='rl';d.textContent=r.n;d.tabIndex=0;d.onclick=()=>goRoom(r);labelsEl.appendChild(d);r.el=d});
+const tmp=new THREE.Vector3();
+function updateLabels(){const w=stage.clientWidth,h=stage.clientHeight;
+  ROOMS.forEach(r=>{const vis=!room&&floors[r.f].visible;if(!vis){r.el.hidden=true;return}
+    tmp.copy(V(r.f,[r.c[0],r.c[1],1.4]));tmp.y+=floors[r.f].position.y;tmp.project(camera);
+    if(tmp.z>1){r.el.hidden=true;return}r.el.hidden=false;r.el.style.left=((tmp.x+1)/2*w)+'px';r.el.style.top=((1-tmp.y)/2*h)+'px'})}
+
+/* ---------- picking & card ---------- */
+const card=document.getElementById('card');const ray=new THREE.Raycaster();const mv=new THREE.Vector2();let downAt=null;
+renderer.domElement.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY]});
+renderer.domElement.addEventListener('pointerup',e=>{if(!downAt||Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])>5)return;
+  const r=renderer.domElement.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mv,camera);
+  const hits=ray.intersectObjects(pickables.filter(m=>{let o=m;while(o){if(!o.visible)return false;o=o.parent}return true}),false);
+  if(hits.length)showInfo(hits[0].object.userData.info);else hideCard()});
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function showInfo(info){let h='';
+  if(info.type==='ele'){const e=eleById[info.id];h=`<h3>${esc(e.nome)}</h3><div class="k">${esc(e.modelo)}</div>
+   <div style="margin-top:6px"><span class="pill ${e.status==='comprado'?'ok':'warn'}">${e.status==='comprado'?'Comprado':'A comprar'}</span></div>
+   <dl><dt>Onde</dt><dd>${esc(e.local)}</dd><dt>Medidas</dt><dd class="mono">${esc(e.dims)}</dd>${e.preco?`<dt>Valor</dt><dd class="mono">${esc(e.preco)}</dd>`:''}<dt>Obs.</dt><dd>${esc(e.obs)}</dd></dl>`;highlight(e.meshes)}
+  else if(info.type==='fin'){const f=FIN[info.k];h=`<h3>${esc(f.nome)}</h3><div class="k">${esc(f.linha)}</div><dl><dt>Peça</dt><dd>${esc(info.room)}</dd><dt>Também em</dt><dd>${esc(f.onde.join(' · '))}</dd></dl>`;flashFin(info.k)}
+  else h=`<h3>${esc(info.t)}</h3><div class="k">${esc(info.s)}</div>`;
+  card.innerHTML='<button class="x" aria-label="Fechar">×</button>'+h;card.hidden=false;card.querySelector('.x').onclick=hideCard}
+function hideCard(){card.hidden=true}
+/* zoom até onde o mouse aponta: ao aproximar, o centro da câmera anda em direção ao ponto do piso sob o cursor */
+const zp=new THREE.Plane(new THREE.Vector3(0,1,0),0),zray=new THREE.Raycaster(),zv=new THREE.Vector2(),zhit=new THREE.Vector3();
+renderer.domElement.addEventListener('wheel',e=>{if(e.deltaY>=0||anim)return;
+  const r=renderer.domElement.getBoundingClientRect();zv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);zray.setFromCamera(zv,camera);
+  zp.constant=-(floors[2].visible?F2+floors[2].position.y:0);
+  if(!zray.ray.intersectPlane(zp,zhit))return;
+  const d=zhit.sub(controls.target).multiplyScalar(.2);if(d.length()>2)d.setLength(2);
+  controls.target.add(d);camera.position.add(d)},{passive:true});
+pickables.forEach(m=>{const i=m.userData.info;if(i.type==='ele')eleById[i.id].meshes.push(m)});
+let flash=null;
+function endFlash(){if(!flash)return;flash.mats.forEach(m=>m.emissive&&m.emissive.setRGB(0,0,0));if(flash.restore)flash.restore.forEach(m=>{m.material=m.userData.orig});flash=null}
+function flashFin(k){endFlash();const f=FIN[k];flash={mats:[f.mat].concat(f.extra||[]),s:performance.now()}}
+function highlight(meshes){endFlash();
+  meshes.forEach((m,i)=>{if(!m.userData.orig)m.userData.orig=m.material;m.material=m.userData.orig.clone();});
+  flash={mats:meshes.map(m=>m.material),s:performance.now(),restore:meshes}}
+
+/* ---------- panel ---------- */
+const panel=document.getElementById('panel');
+const bought=ELE.filter(e=>e.status==='comprado'),pend=ELE.filter(e=>e.status!=='comprado');
+const ALERTS=[
+ {lvl:'warn',t:'Troca do Fresno no 2º pav (proposta)',d:'O Fresno Douro chegou para o 1º pav e ficou opaco. A proposta troca o Fresno do 2º pav (rack da sala, armário sobre a geladeira, painel e porta da lavanderia) por uma madeira mais viva e intercala com o Salvia. Antes de decidir: pedir à Revive amostras físicas das madeiras ao lado do Salvia, confirmar se ainda dá tempo de trocar as chapas e se muda o valor. Cristaleira, aparador e ilha mudam de cor em relação ao contrato: incluir no aditivo.'},
+ {lvl:'warn',t:'Armário da geladeira e suspensos da lavanderia retirados',d:'Em 01/12 saíram o armário em volta da geladeira e os armários suspensos da lavanderia. Avisar a marcenaria para tirar os dois do contrato. Na parede da lavanderia entra um vidro fixo incolor temperado de 2,34 × 0,85 m: abrir o vão na parede externa (conferir com o condomínio/fachada) e pedir a esquadria igual à da janela ao lado.'},
+ {lvl:'warn',t:'Painel da TV retirado',d:'O painel de marcenaria atrás da TV (Fresno Douro com Fontana no meio) saiu do projeto em 01/12 e a parede vai receber travertino anticato 10 × 10 em L até 2,30 m. Avisar a Revive para tirar o painel do contrato (contrato da marcenaria) e prever com o pedreiro os pontos da TV, da iluminação e do rack antes do revestimento.'},
+ {lvl:'crit',t:'Cores do contrato diferentes dos prints',d:'O contrato contrato da marcenaria (31/03) descreve quase tudo em Titânio Trama, Freijó Imperial e Thasos (Duratex). Os prints e o complemento contrato da marcenaria (14/08) usam Fresno Douro, Areia, Salvia, Verde Oliva, Azul Ardósia, Tijolo e Linho Belga. O modelo segue os prints. Peça à Revive um aditivo por escrito com a cor final de cada ambiente.'},
+ {lvl:'crit',t:'Endereço de entrega errado no contrato da marcenaria',d:'O complemento indica “apto 702”; o apartamento é o 701. O contrato da marcenaria tem entrega na sede da Beija Flor, em Santa Luzia. Corrigir com a Revive.'},
+ {lvl:'warn',t:'Armário do Quarto 2 fora dos contratos',d:'Nenhum dos dois contratos tem item para o Quarto 2 (o roupeiro de 2 portas é do Quarto 1). Confirmar se foi fechado em outra proposta e enviar as medidas.'},
+ {lvl:'warn',t:'Entrega do complemento contrato da marcenaria',d:'Previsão de entrega 14/10/2026. A 2ª parcela ((valor omitido)) está vinculada à entrega; no contrato da marcenaria, o boleto de (valor omitido) só é emitido após entrega e montagem.'},
+ {lvl:'warn',t:'Adega do aparador do hall',d:'Adega ainda a comprar. Medir o nicho do aparador com a Revive antes de escolher o modelo.'},
+ {lvl:'warn',t:'Forno embaixo do cooktop e micro embaixo da bancada',d:'Com a saída da torre quente (01/12), o forno OE8EA vai embutido na ilha, embaixo do cooktop a gás, e o micro ME3BP embutido embaixo da bancada da parede. Conferir nos manuais: se o forno pode ficar sob cooktop a gás (distância e ventilação) e se o micro pode ser embutido sob bancada. Mudar os pontos elétricos (220 V na ilha, 127 V na bancada) e avisar a Revive e a marmoraria.'},
+ {lvl:'crit',t:'Forno: modelo diferente da planilha',d:'A planilha prevê o OE8GF (gás). O pedido é do OE8EA elétrico 220 V. Avise o eletricista sobre a tomada 220 V, que agora fica na ilha (forno embaixo do cooktop), e a marcenaria sobre o nicho.'},
+ {lvl:'warn',t:'Profundidade da bancada da churrasqueira',d:'A Parrilla 585 mm pede recorte de 55 cm (bate com o nicho desenhado) e bancada de 62 cm (padrão) ou 53,5 cm (reduzida). A bancada da parede tem cerca de 60 cm: confirmar com a marmoraria e a Scheer qual versão usar.'},
+ {lvl:'warn',t:'Pedra entre o dominó e a churrasqueira',d:'Com o dominó a 3 cm da churrasqueira, sobram uns 6 cm de granito entre os dois recortes. O desenho do nicho da Tramontina mostra 15 cm de pedra de cada lado. Confirmar com a marmoraria antes de cortar.'},
+ {lvl:'warn',t:'Coifa da churrasqueira: duas opções',d:'A: ilha 100 × 60 × 100 cm, motor de 2.000 m³/h. B: ilha 120 × 70 cm com kit de 3 m de tubo de 150 mm, 1 curva e exaustor de 150 mm (vazão e altura não informadas no título do anúncio). Use o botão "Coifa da churrasqueira" na cozinha para comparar. Em qualquer das duas, prever o ponto elétrico no teto e a passagem do duto até a área externa.'},
+ {lvl:'warn',t:'Cervejeira sob a bancada',d:'EB10C tem 124,8 cm com a torre de chope; a bancada tem 92 cm. Confirmar altura do corpo e furação do tampo para a torre.'},
+ {lvl:'warn',t:'Recorte do cooktop',d:'O detalhe da ilha indica fogão 75 × 45; o KE5HP tem 80 cm. Conferir o recorte antes da marmoraria cortar.'},
+ {lvl:'warn',t:'Micro-ondas: cor e modelo',d:'Planilha com ME3BC (cinza), compra do ME3BP (preto) em 127 V. Conferir se o nicho e a tomada continuam válidos.'},
+ {lvl:'warn',t:'Geladeira comprada em 127 V',d:'IM8IS 127 V (pedido de 18/10, entrega em até 7 dias úteis). Avisar o eletricista da tomada 127 V no nicho da torre e prever o ponto de água do dispenser.'},
+ {lvl:'warn',t:'Total do pedido Electrolux',d:'Soma dos itens (valor omitido); total do pedido (valor omitido) (diferença de (valor omitido), provavelmente desconto). Conferir na fatura.'}
+];
+document.getElementById('nAte').textContent=ALERTS.length;
+function swatch(k){return `<span class="sw" style="background-image:url(${swatchCanvas[k].toDataURL()})"></span>`}
+function renderPanel(){let h='';
+ if(tab==='amb'){
+  if(room){h+=`<div class="grp">${room.f}º pavimento</div><div style="font:700 19px var(--f-display);margin-bottom:6px">${esc(room.n)}</div>`;
+    if(room.alt)h+=`<div class="list"><button class="item" id="altv"><span class="ico">↔</span><div><div class="t">${esc(room.alt.n)}</div><div class="s">Outro ângulo</div></div><span></span></button></div>`;
+    h+=`<div class="grp">Marcenaria neste ambiente</div>`;
+    if(room.f===2)h+=propBlock(true);
+    h+=finsOf(room).length?'<div class="list">'+finsOf(room).map(k=>`<button class="item" data-fin="${k}">${swatch(k)}<div><div class="t">${FIN[k].nome}</div><div class="s">${FIN[k].onde.filter(o=>o.toLowerCase().startsWith(room.n.toLowerCase().split(' ')[0])||(room.n.startsWith('Hall')&&o.startsWith('Hall'))).join(' · ')||FIN[k].linha}</div></div><span></span></button>`).join('')+'</div>':'<p style="color:var(--muted);margin:0">Os prints da marcenaria não trazem acabamento para este ambiente. Os móveis aparecem em tom neutro.</p>';
+    if(room.n.startsWith('Cozinha'))h+=coifaSeg();
+    const here=ELE.filter(e=>room.n.startsWith('Cozinha')?(e.id!=='adega2'&&e.id!=='frigobar'):((room.n==='Hall'&&e.id==='adega2')||(room.n==='Escritório'&&e.id==='frigobar')));
+    if(here.length){h+='<div class="grp">Eletros</div><div class="list">'+here.map(eleRow).join('')+'</div>'}
+    h+=`<p class="foot">Arraste para olhar em volta. Clique em um móvel ou eletro para ver o acabamento e as medidas.</p>`}
+  else{h+=propBlock(false);[1,2].forEach(f=>{h+=`<div class="grp">${f}º pavimento</div><div class="list">`+ROOMS.filter(r=>r.f===f).map(r=>`<button class="item" data-room="${ROOMS.indexOf(r)}"><span class="ico">${f}º</span><div><div class="t">${r.n}</div><div class="s">${finsOf(r).length?finsOf(r).map(k=>FIN[k].nome).join(', '):(r.n==='Closet'?'Branco TX (contrato)':r.n==='Quarto 2'?'Armário a confirmar':'Sem marcenaria')}</div></div><span class="mono" style="color:var(--muted)">ver</span></button>`).join('')+'</div>'});
+    h+=`<p class="foot">Base: projeto arquitetônico de Adriana Fontes (plantas 1:50, luminotécnica 09/2026 e detalhamentos), prints do projeto de marcenaria, contratos Revive contrato da marcenaria e contrato da marcenaria e planilha de eletros. Os contratos não trazem medidas; as peças novas foram posicionadas pela planta. Medidas aproximadas, para visualização. A execução segue o projeto e a conferência no local.</p>`}}
+ else if(tab==='mar'){h+=`<div class="sum"><div><b>(valor omitido)</b><span>contrato da marcenaria · 31/03/2026</span></div><div><b>(valor omitido)</b><span>contrato da marcenaria · 14/08/2026</span></div></div><p class="mono" style="color:var(--muted);margin:4px 0 0">Revive Móveis Planejados · total (valor omitido)</p>`;h+=propBlock(false,true);h+='<div class="grp">Acabamentos no modelo</div><div class="list">'+Object.keys(FIN).filter(k=>k!=='madeira'||PROP).map(k=>`<button class="item" data-fin="${k}">${swatch(k)}<div><div class="t">${FIN[k].nome}</div><div class="s">${FIN[k].linha}<br>${FIN[k].onde.join(' · ')}</div></div><span class="mono" style="color:var(--muted)">${FIN[k].meshes.length?'ver':''}</span></button>`).join('')+'</div><p class="foot">Toque em um acabamento para ele piscar no modelo e a câmera ir até o ambiente.</p>'}
+ else if(tab==='ele'){
+  h+=`<div class="sum"><div><b>${bought.length} de ${ELE.length}</b><span>itens comprados</span></div><div><b>(valor omitido)</b><span>total dos 2 pedidos Electrolux</span></div></div><p class="mono" style="color:var(--muted);margin:4px 0 0">${PED}</p>`;
+  h+=coifaSeg();
+  h+='<div class="grp">Comprados</div><div class="list">'+bought.map(eleRow).join('')+'</div>';
+  h+='<div class="grp">Escolhidos, a comprar</div><div class="list">'+pend.map(eleRow).join('')+'</div>'}
+ else{h+='<div class="grp">Antes de fabricar e cortar</div>'+ALERTS.map(a=>`<div class="note ${a.lvl==='crit'?'crit':''}"><b>${esc(a.t)}</b>${esc(a.d)}</div>`).join('')}
+ panel.innerHTML=h;
+ panel.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>goRoom(ROOMS[+b.dataset.room]));
+ panel.querySelectorAll('[data-fin]').forEach(b=>b.onclick=()=>{const k=b.dataset.fin;flashFin(k);
+   if(!room||!finsOf(room).includes(k)){const r=ROOMS.find(r=>finsOf(r).includes(k));if(r&&tab!=='amb'){goRoomKeep(r)}}
+   showInfo({type:'fin',k,room:FIN[k].onde.join(' · ')})});
+ panel.querySelectorAll('[data-ele]').forEach(b=>b.onclick=()=>{const e=eleById[b.dataset.ele];const r=ROOMS.find(r=>r.n===(e.id==='adega2'?'Hall':e.id==='frigobar'?'Escritório':'Cozinha gourmet'));
+   const troca=(e.id==='coifa'&&COIFA!=='a')||(e.id==='coifa2'&&COIFA!=='b');if(troca)setCoifa(e.id==='coifa2'?'b':'a');
+   if(room!==r)goRoomKeep(r);showInfo({type:'ele',id:e.id});if(troca)renderPanel()});
+ panel.querySelectorAll('[data-coifa]').forEach(b=>b.onclick=()=>{setCoifa(b.dataset.coifa);renderPanel()});
+ panel.querySelectorAll('[data-prop]').forEach(b=>b.onclick=()=>{setProp(b.dataset.prop==='1');renderPanel()});
+ panel.querySelectorAll('[data-cri]').forEach(b=>b.onclick=()=>{setCri(b.dataset.cri);renderPanel()});
+ panel.querySelectorAll('[data-green]').forEach(b=>b.onclick=()=>{setGreen(b.dataset.green);if(!PROP)setProp(true);renderPanel()});
+ panel.querySelectorAll('[data-wood]').forEach(b=>b.onclick=()=>{setWood(b.dataset.wood);if(!PROP)setProp(true);renderPanel()});
+ panel.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{const v=PV[b.dataset.pv];if(!PROP&&!v.any)setProp(true);const r=ROOMS.find(r=>r.n===v.r);room=r;applyFloors();fly(V(r.f,v.cam),V(r.f,v.tg),1100);document.getElementById('back').hidden=false;renderPanel()});
+ const alt=document.getElementById('altv');if(alt)alt.onclick=()=>fly(V(room.f,room.alt.cam),V(room.f,room.alt.tg),900);
+}
+const PV={coz:{n:'Torre da geladeira e passagem',s:'Nicho aberto sobre a geladeira e o vão aberto para o hall (onde era a torre quente)',r:'Cozinha gourmet',cam:[1085,978,1.9],tg:[1330,690,1.2]},
+  forno:{n:'Forno na ilha e micro na bancada',s:'Forno embaixo do cooktop e micro-ondas de frente para ele',r:'Cozinha gourmet',cam:[1150,950,1.35],tg:[1290,935,.45],any:true},
+  hall:{n:'Cristaleira do hall',s:'Compare as opções A e B no botão acima',r:'Hall',cam:[1335,470,1.5],tg:[1385,652,1.3]},
+  esp:{n:'Passagem do hall para a cozinha',s:'Vão aberto onde ficava a torre quente',r:'Hall',cam:[1380,480,1.65],tg:[1215,632,1.25],any:true},
+  nic:{n:'Lateral da ilha com nicho de temperos',s:'Pedra descendo até o chão, ao lado do cooktop',r:'Cozinha gourmet',cam:[1440,905,1.25],tg:[1335,860,.6],any:true},
+  apa:{n:'Aparador do hall com adega e colmeia',s:'Da cristaleira até a passagem para a cozinha',r:'Hall',cam:[1300,515,1.55],tg:[1318,652,.55],any:true},
+  qua:{n:'Quadros acima da cama',s:'Quarto suíte · díptico de folhas',r:'Quarto suíte',cam:[460,770,1.55],tg:[460,1015,1.6],any:true},
+  fri:{n:'Frigobar do escritório',s:'Suggar FB461 sob a bancada de granito',r:'Escritório',cam:[1520,690,1.2],tg:[1532,850,.35],any:true},
+  par:{n:'Parede do hall (como no projeto)',s:'Cristaleira e aparador de frente, ao lado da passagem',r:'Hall',cam:[1285,300,1.45],tg:[1285,660,1.15],any:true},
+  sala:{n:'Parede de travertino da sala',s:'Pastilhas 10 × 10 em L, da parede da TV até a parede da escada',r:'Sala de estar',cam:[1060,690,1.6],tg:[880,411,1.3],any:true}};
+const MONT=[
+ {t:'Puxador friso na quina',d:'Portas lisas, sem moldura e sem puxador aparente: um friso (cava) usinado na quina do próprio MDF. Nas portas de baixo o friso fica na quina de cima, nas portas altas fica na quina de baixo e nas portas de giro altas, na lateral.',ref:'Todas as portas da proposta · nada de estilo provençal'},
+ {t:'Torre da geladeira inteira em madeira',d:'O armário sobre a geladeira fica inteiro na madeira da proposta, caixa e portas, com friso na quina (a torre quente e o armário lateral do hall saíram em 01/12). A madeira forma um bloco contínuo na parede, e o Salvia aparece de frente, na bancada.',ref:'Armário sobre a geladeira'},
+ {t:'Cristaleira: duas opções',d:'A: por fora Salvia (base com portas e moldura) e, por dentro, fundo em madeira com LED e prateleiras de vidro. B: o inverso, por fora na madeira da proposta e por dentro em Verde Salvia, com LED. Troque no botão "Cristaleira do hall".',ref:'Hall · referências 1 e 3 (troca o Titânio Trama do contrato)'},
+ {t:'Bloco inteiro em contraste',d:'Bancada da parede em Salvia de frente para a ilha com frentes em madeira. O fundo da ilha, virado para a sala, fica em pedra por causa das banquetas.',ref:'Cozinha · referência 4 (hoje as frentes da ilha são Areia: opcional)'},
+ {t:'Troca direta do Fresno',d:'Na sala, o rack segue o projeto (frentes em palha); só o Fresno Douro vira a madeira nova. O painel atrás da TV saiu: a parede é de travertino. Mesma coisa no painel e na porta de correr da lavanderia.',ref:'Sala e lavanderia'}
+];
+function propBlock(compact,inMar){let h=`<div class="grp">Marcenaria do 2º pav</div><div class="seg" role="group" aria-label="Marcenaria do 2º pav"><button data-prop="0" aria-pressed="${!PROP}">Fresno (atual)</button><button data-prop="1" aria-pressed="${PROP}">Proposta</button></div>`;
+  if(!PROP){return h+(compact?'':`<p class="foot" style="margin-top:8px">O Fresno Douro chegou para o 1º pav e ficou opaco. Toque em "Proposta" para ver o 2º pav com uma madeira mais viva intercalada com o Verde Salvia.</p>`)}
+  h+=`<div class="grp">Verde da proposta</div><div class="list">`+Object.keys(GREENS).map(k=>{const g=GREENS[k];return `<button class="item${k===GREEN?' on':''}" data-green="${k}"><span class="sw" style="background-image:url(${g.cv.toDataURL()})"></span><div><div class="t">${esc(g.nome)}</div><div class="s">${esc(g.linha)}${compact?'':'<br>'+esc(g.d)}</div></div><span class="mono" style="color:var(--muted)">${k===GREEN?'no modelo':''}</span></button>`}).join('')+'</div>';
+  h+=`<div class="grp">Madeira da proposta</div><div class="list">`+Object.keys(WOODS).map(k=>{const w=WOODS[k];return `<button class="item${k===WOOD?' on':''}" data-wood="${k}"><span class="sw" style="background-image:url(${w.cv.toDataURL()})"></span><div><div class="t">${esc(w.nome)}</div><div class="s">${esc(w.linha)}${compact?'':'<br>'+esc(w.d)}</div></div><span class="mono" style="color:var(--muted)">${k===WOOD?'no modelo':''}</span></button>`}).join('')+'</div>';
+  h+=`<div class="grp">Cristaleira do hall</div><div class="seg" role="group" aria-label="Cristaleira"><button data-cri="a" aria-pressed="${CRI==='a'}">A · verde por fora</button><button data-cri="b" aria-pressed="${CRI==='b'}">B · madeira por fora</button></div>`;
+  if(compact)return h;
+  h+=`<div class="grp">Ver de perto</div><div class="list">`+Object.keys(PV).map(k=>`<button class="item" data-pv="${k}"><span class="ico">↗</span><div><div class="t">${PV[k].n}</div><div class="s">${PV[k].s}</div></div><span></span></button>`).join('')+'</div>';
+  if(inMar){h+=`<div class="grp">Tipos de montagem na proposta</div><div class="list">`+MONT.map(m=>`<div class="tip"><b>${esc(m.t)}</b>${esc(m.d)}<span class="ref">${esc(m.ref)}</span></div>`).join('')+'</div>'}
+  else h+=`<p class="foot" style="margin-top:8px">Os tipos de montagem estão explicados na aba Marcenaria. O 1º pav continua em Fresno Douro.</p>`;
+  return h}
+function goRoomKeep(r){room=r;applyFloors();fly(V(r.f,r.cam),V(r.f,r.tg),1100);document.getElementById('back').hidden=false}
+function coifaSeg(){return `<div class="grp">Coifa da churrasqueira</div><div class="seg" role="group" aria-label="Coifa da churrasqueira"><button data-coifa="a" aria-pressed="${COIFA==='a'}">A · ilha 100 × 60</button><button data-coifa="b" aria-pressed="${COIFA==='b'}">B · ilha 120 × 70</button></div>`}
+function eleRow(e){const noModelo=(e.id==='coifa'&&COIFA==='a')||(e.id==='coifa2'&&COIFA==='b');return `<button class="item" data-ele="${e.id}"><span class="ico">${e.status==='comprado'?'✓':'·'}</span><div><div class="t">${esc(e.nome)}</div><div class="s">${esc(e.modelo)}${e.preco?' · '+e.preco:''}${noModelo?' · no modelo agora':''}</div></div><span class="pill ${e.status==='comprado'?'ok':'warn'}">${e.status==='comprado'?'Comprado':'A comprar'}</span></button>`}
+['amb','mar','ele','ate'].forEach(t=>document.getElementById('t-'+t).onclick=()=>{tab=t;['amb','mar','ele','ate'].forEach(x=>document.getElementById('t-'+x).setAttribute('aria-selected',String(x===t)));renderPanel()});
+document.getElementById('f1').onclick=()=>{floorMode='1';overview()};
+document.getElementById('f2').onclick=()=>{floorMode='2';overview()};
+document.getElementById('fb').onclick=()=>{floorMode='b';overview()};
+document.getElementById('wh').onclick=()=>{lowWalls=false;applyWalls()};
+document.getElementById('wl').onclick=()=>{lowWalls=true;applyWalls()};
+document.getElementById('back').onclick=()=>{hideCard();overview()};
+function dragMode(move){controls.mouseButtons.LEFT=move?THREE.MOUSE.PAN:THREE.MOUSE.ROTATE;controls.mouseButtons.RIGHT=move?THREE.MOUSE.ROTATE:THREE.MOUSE.PAN;
+  controls.touches.ONE=move?THREE.TOUCH.PAN:THREE.TOUCH.ROTATE;
+  document.getElementById('dr').setAttribute('aria-pressed',String(!move));document.getElementById('dm').setAttribute('aria-pressed',String(move));
+  hintEl.textContent=move?'Arraste para mover · botão direito para girar · role para aproximar onde o mouse aponta':'Arraste para girar · botão direito ou Shift + arrastar para mover · role para aproximar onde o mouse aponta'}
+document.getElementById('pa').onclick=()=>{setProp(false);renderPanel()};
+document.getElementById('pp').onclick=()=>{setProp(true);renderPanel();if(!room){floorMode='2';overview()}};
+document.getElementById('ag').onclick=()=>setAntes(false);
+document.getElementById('an').onclick=()=>{setAntes(true);if(!room||room.f!==2)goRoom(ROOMS.find(r=>r.n==='Hall'),{cam:[1380,480,1.65],tg:[1215,632,1.25]})};
+document.getElementById('dr').onclick=()=>dragMode(false);
+document.getElementById('dm').onclick=()=>dragMode(true);
+
+/* ---------- aviso de novidades ---------- */
+const newsEl=document.getElementById('news'),hintEl=document.getElementById('hint');
+function store(k,v){try{if(v===undefined)return localStorage.getItem('apto701.'+k);localStorage.setItem('apto701.'+k,v)}catch(e){return null}}
+function fnv(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
+function showNews(title,list,extra){
+  newsEl.innerHTML='<button class="x" aria-label="Fechar">×</button><h3>'+esc(title)+'</h3>'+
+    (list.length?'<ul>'+list.map(m=>`<li>${esc(m.t)}<span class="meta">${esc(m.por)} · ${esc(m.d)}</span></li>`).join('')+'</ul>':'')+
+    (extra?`<p style="margin:${list.length?'8px':'0'} 0 0;color:var(--muted)">${esc(extra)}</p>`:'');
+  newsEl.hidden=false;hintEl.style.visibility='hidden';
+  newsEl.querySelector('.x').onclick=()=>{newsEl.hidden=true;hintEl.style.visibility=''}}
+document.getElementById('newsBtn').onclick=()=>showNews('Últimas mudanças',MUDANCAS.slice(0,6));
+{const sig=fnv(SRC),lastSig=store('sig'),seen=+(store('visto')||0),top=MUDANCAS.reduce((a,m)=>Math.max(a,m.n),0);
+  const novas=MUDANCAS.filter(m=>m.n>seen).slice(0,5);
+  if(lastSig!==sig||novas.length){
+    if(novas.length)showNews('A casa foi atualizada',novas);
+    else if(lastSig)showNews('A casa foi atualizada',[],'Houve uma mudança desde a sua última visita, mas ela não foi descrita no histórico.')}
+  store('sig',sig);store('visto',String(top))}
+
+/* ---------- loop ---------- */
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(stage);resize();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function ease(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2}
+function loop(now){requestAnimationFrame(loop);
+  if(anim){let t=reduce?1:Math.min(1,(now-anim.s)/anim.d);const k=ease(t);camera.position.lerpVectors(anim.p0,anim.p1,k);controls.target.lerpVectors(anim.t0,anim.t1,k);if(t>=1)anim=null}
+  if(flash){const t=(now-flash.s)/1000;const v=t>2.4?0:(.5+.5*Math.sin(t*9))*.55;flash.mats.forEach(m=>{m.emissive&&m.emissive.setRGB(v*.9,v*.75,v*.3)});
+    if(t>2.4)endFlash()}
+  controls.update();renderer.render(scene,camera);updateLabels()}
+const v0=views['2'];camera.position.set(...v0.p);controls.target.set(...v0.t);
+GREEN=GREENS[store('verde')]?store('verde'):'salvia';setWood(store('madeira')||'acacia');setProp(store('prop2')!=='0'); /* 02/12: abre na Proposta 2º pav por padrão (é onde estão as escolhas novas); chave nova 'prop2' para valer para todos */setAntes(false);
+applyFloors();applyWalls();renderPanel();requestAnimationFrame(loop);
+
+})();
+</script>
+
+</body></html>
