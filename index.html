@@ -159,6 +159,7 @@ const SRC=document.currentScript?document.currentScript.textContent:'';
    Quando alguém publica, as telas abertas recarregam sozinhas; esta lista é o aviso de "o que mudou"
    que aparece para a outra pessoa. Se esquecer a linha, o aviso só diz que a página mudou. */
 const MUDANCAS=[
+ {n:56,d:'15/12/2026',por:'Thuan',t:'Cozinha: bancada da janela sem nenhum friso e toda em Relva, agora também no rodapé, na moldura do micro-ondas e nas juntas entre portas e gavetas.'},
  {n:55,d:'15/12/2026',por:'Thuan',t:'Cozinha: a marcenaria embaixo da bancada da janela ficou toda na mesma cor, Relva, sem os frisos de madeira (a caixa da fruteira também). O nicho sobre a geladeira e o interior da cristaleira acompanham o mesmo verde.'},
  {n:54,d:'15/12/2026',por:'Thuan',t:'2º pav conforme o projeto da arquiteta de 12/2026. Bancada da janela em 3 profundidades (45, 60 e 80 cm): fruteira de 3 cestos, 3 módulos de gavetões, 3 portas, micro com gavetão embaixo, cervejeira, gavetas com o dominó em cima, porta-tempero e churrasqueira com báscula e gavetão embaixo. Lavanderia com 2 folhas de correr, fixo em cima e armário alto novo com nicho do robô. Também: módulos da ilha, rack e prateleira de 3,04 m, sapateira de 1,05 m, aparador de 95 cm com gaveta e nicho da geladeira de 1 m.'},
  {n:53,d:'02/12/2026',por:'Thuan',t:'O modelo passa a abrir na "Proposta 2º pav" por padrão, para quem recebe o link ver a cristaleira, o aparador com adega e o bar na madeira, e não no Titânio do contrato. O "Fresno (atual)" continua no botão.'},
@@ -351,9 +352,9 @@ function cab(x1,y1,x2,y2,z0,z1,fin,info,face,n,opts){
   const fy=face==='n'?Math.min(y1,y2):Math.max(y1,y2), fx=face==='w'?Math.min(x1,x2):Math.max(x1,x2);
   const sgn=(face==='n'||face==='w')?-1:1;
   for(let i=1;i<n;i++){const p=(horiz?x1:y1)+L*i/n;
-    const s=new THREE.Mesh(new THREE.BoxGeometry(horiz?seamT:.004,z1-z0-.01,horiz?.004:seamT),MAT.seam);
+    const s=new THREE.Mesh(new THREE.BoxGeometry(horiz?seamT:.004,z1-z0-.01,horiz?.004:seamT),(opts.seam||MAT.seam));
     s.position.set(horiz?X(p):X(fx)+sgn*eps,BASE+(z0+z1)/2,horiz?Z(fy)+sgn*eps:Z(p));GROUP.add(s)}
-  (opts.rows||[]).forEach(hh=>{const s=new THREE.Mesh(new THREE.BoxGeometry(horiz?L*S:.004,seamT,horiz?.004:L*S),MAT.seam);
+  (opts.rows||[]).forEach(hh=>{const s=new THREE.Mesh(new THREE.BoxGeometry(horiz?L*S:.004,seamT,horiz?.004:L*S),(opts.seam||MAT.seam));
     s.position.set(horiz?X((x1+x2)/2):X(fx)+sgn*eps,BASE+hh,horiz?Z(fy)+sgn*eps:Z((y1+y2)/2));GROUP.add(s)});
   return m}
 /* wall segment with openings: ops [{s,e,k:'d'|'w'|'g'|'o',sill,head}] distances in px from start */
@@ -812,6 +813,7 @@ cab(1077,997,1460,1040,.1,.88,'salvia',fInfo('salvia','Cozinha · armários sob 
    60 cm de fundo: 29 giro · 70 micro + gavetão · 50 giro · 55 cervejeira · 60 báscula e gavetas (dominó em cima) · 30 porta-tempero
    80 cm de fundo: 80 churrasqueira (báscula + gavetão embaixo) */
 GROUP=depoisC;
+const JUNTA=M({color:'#2c2f20',roughness:.95}); // 15/12: juntas no tom da Relva, sem marrom
 const BX=c=>1460-c*785/820,Y45=997,Y60=983,Y80=964;
 const MODS=[[60,138,Y45,'gavetões (78 cm)',[.43,.65]],[138,216,Y45,'gavetões (78 cm)',[.43,.65]],[216,294,Y45,'gavetões (78 cm)',[.43,.65]],
  [294,344.7,Y45,'porta de giro (50,7 cm)'],[344.7,395.4,Y45,'porta de giro (50,7 cm)'],[395.4,446,Y45,'porta de giro (50,7 cm)'],
@@ -819,9 +821,9 @@ const MODS=[[60,138,Y45,'gavetões (78 cm)',[.43,.65]],[138,216,Y45,'gavetões (
  [650,710,Y60,'báscula em cima e gavetas embaixo (60 cm), sob o dominó',[.42,.57,.72]],[710,740,Y60,'porta-tempero (30 cm)'],
  [740,820,Y80,'móvel da churrasqueira: báscula em cima e gavetão embaixo (80 cm)',[.49]]];
 MODS.forEach(([a,b,yF,t,rows])=>{const x1=BX(b),x2=BX(a);
- cab(x1,yF,x2,1040,.1,.88,'salvia',fInfo('salvia','Cozinha · bancada da janela · '+t),'n',1,{rows});
- box(x1-.35,yF-.7,x1+.35,yF,.1,.88,MAT.seam);box(x2-.35,yF-.7,x2+.35,yF,.1,.88,MAT.seam);
- box(x1,yF+6,x2,1040,0,.1,MAT.seam)});
+ cab(x1,yF,x2,1040,.1,.88,'salvia',fInfo('salvia','Cozinha · bancada da janela · '+t),'n',1,{rows,seam:JUNTA});
+ box(x1-.2,yF-.5,x1+.2,yF,.1,.88,JUNTA);box(x2-.2,yF-.5,x2+.2,yF,.1,.88,JUNTA);
+ box(x1,yF+6,x2,1040,0,.1,FIN.salvia.mat,fInfo('salvia','Cozinha · rodapé da bancada da janela'),'salvia')});
 // churrasqueira em cima do móvel, aberta na frente, com 2 alturas de grelha (como na elevação A)
 {const br=eInfo('braseiro'),x1=677,x2=750,y1=972,y2=1036,TJ=M({color:'#8a5a42',roughness:.95}),BR=new THREE.MeshStandardMaterial({color:'#5a1a08',emissive:'#ff5a1a',emissiveIntensity:.8});
  box(x1,y1,x2,y2,BT,.99,MAT.inox,br);box(x1,y1,x1+2,y2,.99,1.5,MAT.inox,br);box(x2-2,y1,x2,y2,.99,1.5,MAT.inox,br);box(x1,y2-2,x2,y2,.99,1.5,MAT.inox,br);
@@ -853,7 +855,7 @@ MODS.forEach(([a,b,yF,t,rows])=>{const x1=BX(b),x2=BX(a);
    s.position.set(X(1411+i*8),BASE+z0+.06,Z(1006+((i*7+k*3)%20)));add(s,fr)}});}
 GROUP=floors[2];
 // 15/12: micro-ondas no módulo de 70 cm da parte mais funda da bancada, com gavetão embaixo (não fica mais de frente para o forno)
-GROUP=depoisC;{const c=BX(510),m=eInfo('micro');box(c-31,982.4,c+31,983,.435,.865,MAT.seam);
+GROUP=depoisC;{const c=BX(510),m=eInfo('micro');box(c-31,982.4,c+31,983,.435,.865,FIN.salvia.mat);
  box(c-28.4,981,c+28.4,984,.455,.845,MAT.black,m);box(c-24,980.3,c+9,981,.5,.8,MAT.blackGlass,m);box(c+13,980.3,c+24,981,.6,.76,MAT.frame,m)}GROUP=floors[2];
 const balcao={type:'room',t:'Bancada da parede',s:'Cozinha gourmet · granito Branco Siena, testeira 3 cm. Em 3 profundidades (projeto da arquiteta, 12/2026): 45 cm no trecho da fruteira e dos gavetões, 60 cm no trecho do micro e da cervejeira e 80 cm na churrasqueira'};
 GROUP=antesC;box(675,981,1077,1041,.88,BT,MAT.siena,balcao);
