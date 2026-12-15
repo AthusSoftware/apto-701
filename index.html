@@ -159,6 +159,7 @@ const SRC=document.currentScript?document.currentScript.textContent:'';
    Quando alguém publica, as telas abertas recarregam sozinhas; esta lista é o aviso de "o que mudou"
    que aparece para a outra pessoa. Se esquecer a linha, o aviso só diz que a página mudou. */
 const MUDANCAS=[
+ {n:55,d:'15/12/2026',por:'Thuan',t:'Cozinha: a marcenaria embaixo da bancada da janela ficou toda na mesma cor, Relva, sem os frisos de madeira (a caixa da fruteira também). O nicho sobre a geladeira e o interior da cristaleira acompanham o mesmo verde.'},
  {n:54,d:'15/12/2026',por:'Thuan',t:'2º pav conforme o projeto da arquiteta de 12/2026. Bancada da janela em 3 profundidades (45, 60 e 80 cm): fruteira de 3 cestos, 3 módulos de gavetões, 3 portas, micro com gavetão embaixo, cervejeira, gavetas com o dominó em cima, porta-tempero e churrasqueira com báscula e gavetão embaixo. Lavanderia com 2 folhas de correr, fixo em cima e armário alto novo com nicho do robô. Também: módulos da ilha, rack e prateleira de 3,04 m, sapateira de 1,05 m, aparador de 95 cm com gaveta e nicho da geladeira de 1 m.'},
  {n:53,d:'02/12/2026',por:'Thuan',t:'O modelo passa a abrir na "Proposta 2º pav" por padrão, para quem recebe o link ver a cristaleira, o aparador com adega e o bar na madeira, e não no Titânio do contrato. O "Fresno (atual)" continua no botão.'},
  {n:52,d:'02/12/2026',por:'Thuan',t:'Hall: a cristaleira da proposta passa a abrir na opção B (madeira por fora, verde por dentro) como padrão. A opção A continua disponível no botão.'},
@@ -835,11 +836,12 @@ MODS.forEach(([a,b,yF,t,rows])=>{const x1=BX(b),x2=BX(a);
 {const c=BX(622.5),v=eInfo('cervejeira');box(c-23.6,981,c+23.6,1036,.03,.86,MAT.blackGlass,v);box(c-23.6,980.3,c-22,981,.1,.8,MAT.inox,v);
  for(let i=1;i<7;i++)box(c-20,980.6,c+21,981,.08+i*.1,.086+i*.1,MAT.frame,v);
  cyl(c,1010,.035,BT,BT+.33,MAT.inox,v,12);box(c-8,1003,c+8,1018,BT+.25,BT+.3,MAT.inox,v)}
-{const fr={type:'room',t:'Cesto fruteira deslizante',s:'Cozinha gourmet · no canto da bancada da parede, embaixo do filtro: módulo de 60 cm com 3 cestos aramados em corrediça telescópica (projeto da arquiteta), fundo dos cestos na madeira escolhida. Modelo e acabamento do aramado a definir com a marcenaria'};
- // caixa do vão (laterais, fundo e base) na madeira escolhida: Fresno no "atual", madeira selecionada na proposta
- [[depoisA,FIN.fresno.mat,'fresno'],[depoisP,FIN.madeira.mat,'madeira']].forEach(([g,m,k])=>{GROUP=g;
+{const fr={type:'room',t:'Cesto fruteira deslizante',s:'Cozinha gourmet · no canto da bancada da parede, embaixo do filtro: módulo de 60 cm com 3 cestos aramados em corrediça telescópica (projeto da arquiteta), caixa na cor da bancada e fundo dos cestos na madeira escolhida. Modelo e acabamento do aramado a definir com a marcenaria'};
+ // 15/12: caixa do vão (laterais, fundo e base) na mesma cor da bancada
+ GROUP=depoisC;{const m=FIN.salvia.mat,k='salvia';
   box(1402.6,997,1404.6,1040,.1,.88,m,fr,k);box(1458,997,1460,1040,.1,.88,m,fr,k);box(1404.6,1038,1458,1040,.1,.88,m,fr,k);
-  box(1404.6,999,1458,1038,.1,.12,m,fr,k)});GROUP=depoisC;
+  box(1404.6,999,1458,1038,.1,.12,m,fr,k)}
+ GROUP=depoisC;
  const fc=[M({color:0xd8402c}),M({color:0xf0b429}),M({color:0x7ab03c}),M({color:0xe8812a})];
  [[.14,.35],[.39,.6],[.64,.85]].forEach(([z0,z1],k)=>{
   box(1405.6,996,1457,999,z0,z0+.015,MAT.inox,fr);box(1405.6,996,1457,997,z1-.015,z1,MAT.inox,fr);   // fundo e borda de cima, na frente
@@ -1077,12 +1079,10 @@ DY=0;
    for(let i=1;i<n;i++){const xx=x1+(x2-x1)*i/n;box(xx-.6,y0,xx+.6,y1,.1,.876,MWm,fr,MW)}
    (rows||[]).forEach(z=>box(x1+.6,y0,x2-.6,y1,z-.012,z+.012,MWm,fr,MW))}
  GROUP=antesP;frisos(675,746,983,1,[.5]);frisos(802,850,983,1,[.36,.62]);frisos(925,1077,983,3);frisos(1077,1460,997,8);
- GROUP=depoisP;MODS.forEach(([a,b,yF,t,rows])=>{const x1=BX(b),x2=BX(a);
-   if(a===475){box(x1+.6,yF-1.1,x2-.6,yF-.1,.408,.432,MWm,fr,MW)}else frisos(x1,x2,yF,1,rows);
-   [x1,x2].forEach(x=>box(x-.6,yF-1.1,x+.6,yF-.1,.1,.876,MWm,fr,MW))})}
+ /* 15/12: a bancada de agora é toda na mesma cor, sem frisos de madeira; as divisões são só as juntas entre portas e gavetas */}
 GROUP=floors[2];
-function applyGreen(){const g=GREENS[PROP?GREEN:'salvia'];FIN.salvia.mat.map=g.tx;FIN.salvia.mat.needsUpdate=true;Object.assign(FIN.salvia,{nome:g.nome,linha:g.linha+(PROP&&GREEN!=='salvia'?' · proposta':''),cor:g.cor});swatchCanvas.salvia=g.cv}
-function setGreen(k){GREEN=GREENS[k]?k:'salvia';store('verde',GREEN);applyGreen()}
+function applyGreen(){const g=GREENS[GREEN];FIN.salvia.mat.map=g.tx;FIN.salvia.mat.needsUpdate=true;Object.assign(FIN.salvia,{nome:g.nome,linha:g.linha,cor:g.cor});swatchCanvas.salvia=g.cv}
+function setGreen(k){GREEN=GREENS[k]?k:'relva';store('verde2',GREEN);applyGreen()}
 function setWood(k){WOOD=WOODS[k]?k:'acacia';const w=WOODS[WOOD];MWm.map=w.tx;MWm.needsUpdate=true;
   Object.assign(FIN.madeira,{nome:w.nome,linha:'Proposta 2º pav · '+w.linha,cor:w.cor});swatchCanvas.madeira=w.cv;store('madeira',WOOD)}
 function setProp(on){PROP=!!on;atualG.visible=!PROP;propG.visible=PROP;applyGreen();FIN.salvia.onde=PROP?SALVIA_PROP:SALVIA_ONDE;
@@ -1175,6 +1175,7 @@ function highlight(meshes){endFlash();
 const panel=document.getElementById('panel');
 const bought=ELE.filter(e=>e.status==='comprado'),pend=ELE.filter(e=>e.status!=='comprado');
 const ALERTS=[
+ {lvl:'warn',t:'Bancada da janela em Relva',d:'Em 15/12 vocês escolheram a marcenaria da bancada da janela toda em Relva (Guararapes), sem frisos de madeira. O projeto da marcenaria previa Salvia: pedir à Revive a troca por escrito e uma amostra da chapa.'},
  {lvl:'warn',t:'Troca do Fresno no 2º pav (proposta)',d:'O Fresno Douro chegou para o 1º pav e ficou opaco. A proposta troca o Fresno do 2º pav (rack da sala, armário sobre a geladeira, painel e porta da lavanderia) por uma madeira mais viva e intercala com o Salvia. Antes de decidir: pedir à Revive amostras físicas das madeiras ao lado do Salvia, confirmar se ainda dá tempo de trocar as chapas e se muda o valor. Cristaleira, aparador e ilha mudam de cor em relação ao contrato: incluir no aditivo.'},
  {lvl:'warn',t:'Armário da geladeira e suspensos da lavanderia retirados',d:'Em 01/12 saíram o armário em volta da geladeira e os armários suspensos da lavanderia. Avisar a marcenaria para tirar os dois do contrato. Na parede da lavanderia entra um vidro fixo incolor temperado de 2,34 × 0,85 m: abrir o vão na parede externa (conferir com o condomínio/fachada) e pedir a esquadria igual à da janela ao lado.'},
  {lvl:'warn',t:'Painel da TV retirado',d:'O painel de marcenaria atrás da TV (Fresno Douro com Fontana no meio) saiu do projeto em 01/12 e a parede vai receber travertino anticato 10 × 10 em L até 2,30 m. Avisar a Revive para tirar o painel do contrato (contrato da marcenaria) e prever com o pedreiro os pontos da TV, da iluminação e do rack antes do revestimento.'},
@@ -1251,7 +1252,7 @@ const MONT=[
  {t:'Puxador friso na quina',d:'Portas lisas, sem moldura e sem puxador aparente: um friso (cava) usinado na quina do próprio MDF. Nas portas de baixo o friso fica na quina de cima, nas portas altas fica na quina de baixo e nas portas de giro altas, na lateral.',ref:'Todas as portas da proposta · nada de estilo provençal'},
  {t:'Torre da geladeira inteira em madeira',d:'O armário sobre a geladeira fica inteiro na madeira da proposta, caixa e portas, com friso na quina (a torre quente e o armário lateral do hall saíram em 01/12). A madeira forma um bloco contínuo na parede, e o Salvia aparece de frente, na bancada.',ref:'Armário sobre a geladeira'},
  {t:'Cristaleira: duas opções',d:'A: por fora Salvia (base com portas e moldura) e, por dentro, fundo em madeira com LED e prateleiras de vidro. B: o inverso, por fora na madeira da proposta e por dentro em Verde Salvia, com LED. Troque no botão "Cristaleira do hall".',ref:'Hall · referências 1 e 3 (troca o Titânio Trama do contrato)'},
- {t:'Bloco inteiro em contraste',d:'Bancada da parede em Salvia de frente para a ilha com frentes em madeira. O fundo da ilha, virado para a sala, fica em pedra por causa das banquetas.',ref:'Cozinha · referência 4 (hoje as frentes da ilha são Areia: opcional)'},
+ {t:'Bloco inteiro em contraste',d:'Bancada da janela toda em Relva (portas, gavetas e fruteira, sem frisos de madeira), de frente para a ilha com frentes em madeira. O fundo da ilha, virado para a sala, fica em pedra por causa das banquetas.',ref:'Cozinha · referência 4 (hoje as frentes da ilha são Areia: opcional)'},
  {t:'Troca direta do Fresno',d:'Na sala, o rack segue o projeto (frentes em palha); só o Fresno Douro vira a madeira nova. O painel atrás da TV saiu: a parede é de travertino. Mesma coisa no painel e na porta de correr da lavanderia.',ref:'Sala e lavanderia'}
 ];
 function propBlock(compact,inMar){let h=`<div class="grp">Marcenaria do 2º pav</div><div class="seg" role="group" aria-label="Marcenaria do 2º pav"><button data-prop="0" aria-pressed="${!PROP}">Fresno (atual)</button><button data-prop="1" aria-pressed="${PROP}">Proposta</button></div>`;
@@ -1314,7 +1315,7 @@ function loop(now){requestAnimationFrame(loop);
     if(t>2.4)endFlash()}
   controls.update();renderer.render(scene,camera);updateLabels()}
 const v0=views['2'];camera.position.set(...v0.p);controls.target.set(...v0.t);
-GREEN=GREENS[store('verde')]?store('verde'):'salvia';setWood(store('madeira')||'acacia');setProp(store('prop2')!=='0'); /* 02/12: abre na Proposta 2º pav por padrão (é onde estão as escolhas novas); chave nova 'prop2' para valer para todos */setAntes(false);
+GREEN=GREENS[store('verde2')]?store('verde2'):'relva'; /* 15/12: Relva é o verde escolhido; chave nova 'verde2' para valer para todos */setWood(store('madeira')||'acacia');setProp(store('prop2')!=='0'); /* 02/12: abre na Proposta 2º pav por padrão (é onde estão as escolhas novas); chave nova 'prop2' para valer para todos */setAntes(false);
 applyFloors();applyWalls();renderPanel();requestAnimationFrame(loop);
 
 })();
