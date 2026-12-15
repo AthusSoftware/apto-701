@@ -159,6 +159,7 @@ const SRC=document.currentScript?document.currentScript.textContent:'';
    Quando alguém publica, as telas abertas recarregam sozinhas; esta lista é o aviso de "o que mudou"
    que aparece para a outra pessoa. Se esquecer a linha, o aviso só diz que a página mudou. */
 const MUDANCAS=[
+ {n:57,d:'15/12/2026',por:'Thuan',t:'Sala: o rack da TV voltou a ser suspenso, como era antes (≈ 3,80 m, a 18 cm do chão), com a prateleira de cima do mesmo comprimento.'},
  {n:56,d:'15/12/2026',por:'Thuan',t:'Cozinha: bancada da janela sem nenhum friso e toda em Relva, agora também no rodapé, na moldura do micro-ondas e nas juntas entre portas e gavetas.'},
  {n:55,d:'15/12/2026',por:'Thuan',t:'Cozinha: a marcenaria embaixo da bancada da janela ficou toda na mesma cor, Relva, sem os frisos de madeira (a caixa da fruteira também). O nicho sobre a geladeira e o interior da cristaleira acompanham o mesmo verde.'},
  {n:54,d:'15/12/2026',por:'Thuan',t:'2º pav conforme o projeto da arquiteta de 12/2026. Bancada da janela em 3 profundidades (45, 60 e 80 cm): fruteira de 3 cestos, 3 módulos de gavetões, 3 portas, micro com gavetão embaixo, cervejeira, gavetas com o dominó em cima, porta-tempero e churrasqueira com báscula e gavetão embaixo. Lavanderia com 2 folhas de correr, fixo em cima e armário alto novo com nicho do robô. Também: módulos da ilha, rack e prateleira de 3,04 m, sapateira de 1,05 m, aparador de 95 cm com gaveta e nicho da geladeira de 1 m.'},
@@ -680,20 +681,20 @@ const armLat=fInfo('fresno','Hall 2º pav · armário lateral com prateleiras; a
 GROUP=antesA;box(1135,575,1182,621,0,2.4,FIN.fresno.mat,armLat,'fresno');GROUP=atualG;
 DY=-7; // parede da TV real
 // 01/12: rack e prateleira com os cantos arredondados
-rbox(756,411,1045.5,458,.05,.6,FIN.fresno.mat,fInfo('fresno','Sala · rack 304 × 50 × 60 cm com 5 portas e os cantos arredondados'),'fresno',14);
-rbox(756,412,1045.5,436,1.8,1.84,FIN.fresno.mat,fInfo('fresno','Sala · prateleira sobre a TV, do mesmo comprimento do rack (3,04 × 0,25 m), com os cantos arredondados'),'fresno',6);
+rbox(700,418,1060,458,.18,.55,FIN.fresno.mat,fInfo('fresno','Sala · rack suspenso (≈ 3,80 m, a 18 cm do chão) com os cantos arredondados'),'fresno',14);
+rbox(700,414,1060,438,1.72,1.76,FIN.fresno.mat,fInfo('fresno','Sala · prateleira sobre a TV, do mesmo comprimento do rack (≈ 3,80 × 0,25 m), com os cantos arredondados'),'fresno',6);
 GROUP=floors[2];
 
 // Sala 2º pav (DY=-7: parede da TV real)
 // painel atrás da TV saiu (01/12): a TV fica direto na parede de travertino
 // 01/12: TV baixada para a altura padrão (centro da tela ≈ 1,09 m do chão, 13 cm acima do rack)
-tvSet(833,412,969,415,.69,1.51);
-cab(770,458,1031.5,460.5,.09,.57,'palha',fInfo('palha','Sala · frentes do rack em palha indiana (5 portas de 58,4 cm)'),'s',5);
+tvSet(812,414,948,417,.68,1.5);
+cab(714,458,1046,460.5,.2,.53,'palha',fInfo('palha','Sala · frentes do rack em palha indiana'),'s',6);
 // plantas: uma em cima da prateleira (pendente, à direita) e uma de piso ao lado do rack
 {const pl={type:'room',t:'Plantas da parede da TV',s:'Sala de estar · uma planta pendente na prateleira sobre a TV e uma planta de piso ao lado do rack (espécies a escolher)'};
  const vaso=M({color:'#e9e4da',roughness:.6}),f1=M({color:'#4f7a46',roughness:.85}),f2=M({color:'#6b9a4f',roughness:.85}),lf=new THREE.SphereGeometry(.03,8,6);
  const folha=(x,y,z,k)=>{const s=new THREE.Mesh(lf,k%2?f2:f1);s.scale.set(1.25,.55,1);s.rotation.set(k*.7,k*1.3,k*.4);s.position.set(X(x),BASE+z,Z(y));add(s,pl)};
- const px=1028,py=424,zb=1.84;cyl(px,py,.07,zb,zb+.14,vaso,pl,18);   // na ponta direita, para os ramos não caírem na frente da tela
+ const px=1040,py=426,zb=1.76;cyl(px,py,.07,zb,zb+.14,vaso,pl,18);   // na ponta direita, para os ramos não caírem na frente da tela
  for(let i=0;i<16;i++){const a=i*2.4,r=1+(i%4)*2.4;folha(px+Math.cos(a)*r,py+Math.sin(a)*r,zb+.16+(i%3)*.035,i)}
  [[-2,.35],[2,.5],[6,.28],[10,.42]].forEach(([dx,cai],j)=>{for(let d=0;d<=cai;d+=.045)folha(px+dx+Math.sin(d*8+j)*1.5,440+Math.sin(d*5)*1.2,zb+.1-d,j+d*40|0)});
  // planta de piso ao lado do rack
@@ -1010,8 +1011,8 @@ function porta(a,b,F,z0,z1,face,fin,info,pux){const fm=FIN[fin].mat,t=2,fz=.028,
 const glow2=new THREE.MeshStandardMaterial({color:'#ffe1a8',emissive:'#ffb85c',emissiveIntensity:1.6});
 DY=-7;
 /* --- Sala: painel e rack iguais ao projeto, só trocando o Fresno Douro pela madeira nova (frentes em palha e Fontana continuam) */
-rbox(756,411,1045.5,458,.05,.6,MWm,fInfo(MW,'Sala · rack 304 × 50 × 60 cm com 5 portas e os cantos arredondados (proposta: no lugar do Fresno Douro)'),MW,14);
-rbox(756,412,1045.5,436,1.8,1.84,MWm,fInfo(MW,'Sala · prateleira sobre a TV, do mesmo comprimento do rack (3,04 × 0,25 m), com os cantos arredondados'),MW,6);
+rbox(700,418,1060,458,.18,.55,MWm,fInfo(MW,'Sala · rack suspenso (≈ 3,80 m, a 18 cm do chão) com os cantos arredondados (proposta: no lugar do Fresno Douro)'),MW,14);
+rbox(700,414,1060,438,1.72,1.76,MWm,fInfo(MW,'Sala · prateleira sobre a TV, do mesmo comprimento do rack (≈ 3,80 × 0,25 m), com os cantos arredondados'),MW,6);
 DY=47;
 /* --- Cozinha: torre quente (acompanha a parede real cozinha × hall) */
 const tq=fInfo(MW,'Cozinha · torre quente inteira na madeira da proposta, portas lisas com friso na quina (proposta)');
@@ -1177,6 +1178,7 @@ function highlight(meshes){endFlash();
 const panel=document.getElementById('panel');
 const bought=ELE.filter(e=>e.status==='comprado'),pend=ELE.filter(e=>e.status!=='comprado');
 const ALERTS=[
+ {lvl:'warn',t:'Rack da sala diferente do desenho da arquiteta',d:'O desenho de 12/2026 traz o rack no chão, com 3,04 m de largura e 60 cm de altura. Vocês preferiram o anterior: suspenso, ≈ 3,80 m, a 18 cm do chão. Avisar a arquiteta e a Revive, e prever o reforço de fixação na parede antes do travertino.'},
  {lvl:'warn',t:'Bancada da janela em Relva',d:'Em 15/12 vocês escolheram a marcenaria da bancada da janela toda em Relva (Guararapes), sem frisos de madeira. O projeto da marcenaria previa Salvia: pedir à Revive a troca por escrito e uma amostra da chapa.'},
  {lvl:'warn',t:'Troca do Fresno no 2º pav (proposta)',d:'O Fresno Douro chegou para o 1º pav e ficou opaco. A proposta troca o Fresno do 2º pav (rack da sala, armário sobre a geladeira, painel e porta da lavanderia) por uma madeira mais viva e intercala com o Salvia. Antes de decidir: pedir à Revive amostras físicas das madeiras ao lado do Salvia, confirmar se ainda dá tempo de trocar as chapas e se muda o valor. Cristaleira, aparador e ilha mudam de cor em relação ao contrato: incluir no aditivo.'},
  {lvl:'warn',t:'Armário da geladeira e suspensos da lavanderia retirados',d:'Em 01/12 saíram o armário em volta da geladeira e os armários suspensos da lavanderia. Avisar a marcenaria para tirar os dois do contrato. Na parede da lavanderia entra um vidro fixo incolor temperado de 2,34 × 0,85 m: abrir o vão na parede externa (conferir com o condomínio/fachada) e pedir a esquadria igual à da janela ao lado.'},
